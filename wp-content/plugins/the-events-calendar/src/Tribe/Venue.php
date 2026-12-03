@@ -7,6 +7,8 @@
  *
  */
 
+use TEC\Events\Linked_Posts\Existing_Match;
+
  /**
 	* Class Tribe__Events__Venue
   */
@@ -399,6 +401,10 @@ class Tribe__Events__Venue extends Tribe__Events__Linked_Posts__Base { // phpcs:
 	/**
 	 * Saves the event venue information passed via an event
 	 *
+	 * @since 4.2
+	 * @since 6.18.4.1 An existing venue is only updated when the current user can edit it.
+	 * @since 6.18.5 A typed name links to an existing venue only when its address does not conflict, and never changes that venue.
+	 *
 	 * @param int|null $id          ID of event venue
 	 * @param array    $data        The venue data.
 	 * @param string   $post_type   Venue Post Type
@@ -410,6 +416,10 @@ class Tribe__Events__Venue extends Tribe__Events__Linked_Posts__Base { // phpcs:
 		if ( isset( $data['VenueID'] ) && $data['VenueID'] > 0 ) {
 			if ( count( $data ) == 1 ) {
 				// Only an ID was passed and we should do nothing.
+				return $data['VenueID'];
+			}
+
+			if ( ! current_user_can( 'edit_post', $data['VenueID'] ) ) {
 				return $data['VenueID'];
 			}
 
@@ -428,9 +438,15 @@ class Tribe__Events__Venue extends Tribe__Events__Linked_Posts__Base { // phpcs:
 		}
 
 		// Check the option for whether duplicate venues are allowed.
-		$avoid_duplicates = ! tribe_get_option( 'allow_duplicate_venues', false );
+		if ( is_array( $data ) && ! tribe_get_option( 'allow_duplicate_venues', false ) ) {
+			$existing_id = tribe( Existing_Match::class )->find_venue( $data );
 
-		return $this->create( $data, $post_status, $avoid_duplicates );
+			if ( $existing_id ) {
+				return $existing_id;
+			}
+		}
+
+		return $this->create( $data, $post_status );
 	}
 
 	/**
@@ -502,6 +518,9 @@ class Tribe__Events__Venue extends Tribe__Events__Linked_Posts__Base { // phpcs:
 	/**
 	 * Creates a new venue
 	 *
+	 * @since 4.2
+	 * @since 6.18.4.1 A duplicate is only reused when the current user can edit it; otherwise a new venue is created.
+	 *
 	 * @param array  $data             The venue data.
 	 * @param string $post_status      the intended post status.
 	 * @param bool   $avoid_duplicates Whether a check to avoid the insertion of a duplicate venue
@@ -567,6 +586,11 @@ class Tribe__Events__Venue extends Tribe__Events__Linked_Posts__Base { // phpcs:
 				);
 
 				$found = $duplicates->find_for( $candidate_data );
+
+				// Reusing a match writes the submitted data onto it, so only reuse one the user may edit.
+				if ( false !== $found && ! current_user_can( 'edit_post', $found ) ) {
+					$found = false;
+				}
 			}
 
 			$venue_id = false === $found
