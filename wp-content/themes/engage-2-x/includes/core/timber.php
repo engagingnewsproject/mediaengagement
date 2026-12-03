@@ -8,10 +8,13 @@ Timber\Timber::init();
 Timber::$dirname = ['templates'];
 
 /**
- * By default, Timber does NOT autoescape values. Want to enable Twig's autoescape?
- * No prob! Just set this value to true
+ * Enable Twig HTML autoescape via Timber 2's supported environment options filter.
+ * (Timber::$autoescape is deprecated in Timber 2.0+.)
  */
-Timber::$autoescape = true;
+add_filter('timber/twig/environment/options', static function (array $options): array {
+	$options['autoescape'] = 'html';
+	return $options;
+});
 
 /**
  * Get width and height for an attachment from WordPress metadata (reliable when file path is missing).
