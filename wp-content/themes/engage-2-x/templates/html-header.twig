@@ -1,8 +1,5 @@
 <!doctype html>
-<!--[if lt IE 7]><html class="no-js ie ie6 lt-ie9 lt-ie8 lt-ie7" {{ site.language_attributes|raw }}> <![endif]-->
-<!--[if IE 7]><html class="no-js ie ie7 lt-ie9 lt-ie8" {{ site.language_attributes|raw }}> <![endif]-->
-<!--[if IE 8]><html class="no-js ie ie8 lt-ie9" {{ site.language_attributes|raw }}> <![endif]-->
-<!--[if gt IE 8]><!--><html class="no-js" {{ site.language_attributes|raw }}> <!--<![endif]-->
+<html class="no-js" {{ site.language_attributes|raw }}>
 <head>
 	<!-- Google Tag Manager -->
 	<script>
@@ -56,7 +53,7 @@
 		<meta property="og:title"       content="{{ post.title|decode_entities }}" />
 		<meta property="og:description" content="{{ post.excerpt.length(30).read_more('') }}" />
 
-		{% if tile.thumbnail %}
+		{% if post.thumbnail %}
 			<meta property="og:image" content="{{ post.thumbnail.src('medium') }}" />
 		{% endif %}
 
