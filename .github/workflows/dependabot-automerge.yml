@@ -1,0 +1,46 @@
+# Enable squash auto-merge for Dependabot PRs that only touch engage-2-x.
+# Other themes/plugins are left for manual review.
+name: Dependabot auto-merge (engage-2-x)
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - name: Check PR only touches engage-2-x
+        id: scope
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh pr view "$PR" --json files --jq '.files[].path')"
+          if [ -z "$files" ]; then
+            echo "No changed files; skipping auto-merge."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          outside="$(printf '%s\n' "$files" | grep -v '^wp-content/themes/engage-2-x/' || true)"
+          if [ -n "$outside" ]; then
+            echo "PR touches paths outside engage-2-x; skipping auto-merge:"
+            printf '%s\n' "$outside"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "All changed files are under wp-content/themes/engage-2-x/."
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Enable auto-merge
+        if: steps.scope.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash --delete-branch "$PR_URL"
