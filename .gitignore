@@ -73,6 +73,9 @@ sitemap.xml.gz
 
 # Node
 node_modules
+# Unmanaged WP default theme — keep Dependabot from opening npm PRs
+wp-content/themes/twentytwentyfive/package.json
+wp-content/themes/twentytwentyfive/package-lock.json
 
 # Logs
 **/xmls-logs/*
