@@ -1,0 +1,63 @@
+# Required status check for master. Always runs so non-theme PRs can still merge;
+# heavy steps only when engage-2-x files change.
+name: engage-2-x CI
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  engage-2-x-ci:
+    name: engage-2-x CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wp-content/themes/engage-2-x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect engage-2-x changes
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            theme:
+              - 'wp-content/themes/engage-2-x/**'
+
+      - name: Setup Node
+        if: steps.filter.outputs.theme == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: yarn
+          cache-dependency-path: wp-content/themes/engage-2-x/yarn.lock
+
+      - name: Install npm dependencies
+        if: steps.filter.outputs.theme == 'true'
+        run: yarn install --frozen-lockfile
+
+      - name: Production build
+        if: steps.filter.outputs.theme == 'true'
+        run: yarn prod
+
+      - name: Setup PHP
+        if: steps.filter.outputs.theme == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      - name: Install Composer dependencies
+        if: steps.filter.outputs.theme == 'true'
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: No theme changes
+        if: steps.filter.outputs.theme != 'true'
+        working-directory: .
+        run: echo "No engage-2-x changes; reporting success so unrelated PRs are not blocked."
