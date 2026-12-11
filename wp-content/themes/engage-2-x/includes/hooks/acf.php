@@ -87,13 +87,19 @@ if (is_plugin_active('advanced-custom-fields-pro/acf.php')) {
         return $title;
     }, 10, 4);
 
-    // Disable ACF field group editing interface in production
+    // Hide ACF field-group UI on production for everyone except Developer role users.
     add_filter('acf/settings/show_admin', function ($show_admin) {
-        if (defined('WP_ENVIRONMENT_TYPE') && WP_ENVIRONMENT_TYPE === 'production') {
-            return false;
+        if (!defined('WP_ENVIRONMENT_TYPE') || WP_ENVIRONMENT_TYPE !== 'production') {
+            return $show_admin;
         }
-        return $show_admin;
-    });
+
+        $user = wp_get_current_user();
+        if ($user instanceof WP_User && in_array('developer', (array) $user->roles, true)) {
+            return true;
+        }
+
+        return false;
+    }, 20);
 
     /**
      * Formats the press article publication date meta (Ymd) for display.
