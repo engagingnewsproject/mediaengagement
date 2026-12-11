@@ -1,5 +1,93 @@
 # Changelog
 
+### [6.18.6] 2026-12-10
+
+* Fix - Applied the events-per-page setting and date range to the events list when another plugin had already supplied the events to show, and limited it to those events.
+* Fix - Applied the settings page styles to Network Admin > Settings > Event Settings on multisite networks, so its tabs and settings panel display the same as on a site's Events > Settings page.
+* Fix - Applied the TEC REST API date filters to each recurring event occurrence instead of the first date of its series.
+* Fix - Fixed block editor checkboxes, such as "Enable 'Not Going' responses", "Add sale price", ticket fees and "Multi-day", looking empty when checked on WordPress 7.0 and later; they now use WordPress's own colors and focus ring.
+* Fix - Guarded the Default Events Template file against direct requests, which had logged a PHP fatal error whenever a bot or scanner opened its URL.
+* Fix - Limited the Month View queried object override to the events archive, so event tag and category pages, single pages, and author, date and search pages with `eventDisplay=month` in the URL keep their own queried object. This stops PHP warnings and broken SEO tags.
+* Fix - Prevented CSV event imports from ending an event at its start time when a row had an End Time but no End Date, keeping that End Time on the start's day or the day after for an overnight event, and skipped rows whose dates could not be read instead of saving them on 1 January 1970, listing every skipped row and its reason in the import result.
+* Fix - Prevented the Event Date Time block's date and time panel from closing as soon as it opened when the Gutenberg plugin 24.5.0 is active, so event dates and times can be changed in the block editor again, and kept the Event Date Time and Event Price panels open when a setting in the block sidebar is clicked.
+* Fix - Removed the PHP 8.5 `SplObjectStorage` deprecation notices raised when event queries run.
+* Fix - Resolved an issue where users without access to the Guided Setup, such as Editors and Authors, were redirected to it from Events admin pages on a fresh install and shown a "Sorry, you are not allowed to access this page" error.
+* Fix - Restored the "Delete Permanently" bulk action on the Events > Ignored list, so imported events that were deleted can be removed in bulk again.
+* Fix - Restored the arrow on the start and end time pickers of the Event Date Time block, which showed as an empty box in the block editor.
+* Fix - Restored the calendar views for events whose first saved venue entry was empty or pointed to a deleted venue, so List, Day and Past Events views, and the Pro Map and Week views, show the venue again instead of a critical error.
+* Fix - Sites licensed through the Nexcess Plugin Stack now count as having an active plan, so the Nexcess banner shows for them.
+* Fix - Stop logging an "Undefined array key link" warning when the block editor opens an event with an RSVP.
+* Fix - Stopped event queries from leaving a filter behind that ran on every later query on the same page, and allowed the TEC REST API to read a recurring event occurrence by its ID.
+* Fix - Stopped treating a database lock as acquired when the wait for it timed out or failed, which had let two requests run work that must run one at a time.
+* Security - Hardened how events link to and display Venues and Organizers, including the REST API event filters and the QR code shortcode.
+* Security - Hardened restoring Ignored events from the Ignored view of the Events list (Events > Events > Ignored).
+* Security - Hardened running scheduled imports from the Event Aggregator Scheduled Imports screen (Events > Import > Scheduled Imports).
+* Security - Hardened the block editor's requests for event details such as organizers and venues.
+* Security - Hardened the Event Aggregator import progress updates under Events > Import.
+* Security - Hardened the Event Organizer block in the block editor.
+* Security - Hardened the import preview under Events > Import.
+* Security - Improved the security of searches in the REST API archives of Events, Venues and Organizers.
+* Security - Improved the security of searches in the shared REST API archives.
+* Security - Restricted the processing of copied Events widgets in the widget editor to users who can manage widgets.
+* Security - Restricted the Venues and Organizers a user can link to an event, and publish along with it, to the ones they are allowed to access.
+* Tweak - Added a shared lookup of a post by its exact title, so Event Tickets Plus and Events Calendar Pro match posts by name the same way and prefer a live post over one in the trash.
+* Tweak - Changed views: `v2/components/data`, `v2/day/event/venue`, `v2/default-template`, `v2/latest-past/event/venue`, `v2/list/event/venue`
+* Language - 4 new strings added, 177 updated, 0 fuzzied, and 0 obsoleted.
+
+### [6.18.5.1] 2026-12-03
+
+* Security - Hardened the rendering of the calendar views and the Calendar Embeds page. Props to AndrewN for reporting.
+* Security - Improved the handling of Venue and Organizer details. Props to Kang MinSeok (AhnLab) for reporting.
+* Tweak - Changed views: `v2/components/data`
+* Language - 0 new strings added, 12 updated, 0 fuzzied, and 0 obsoleted.
+
+### [6.18.5] 2026-11-25
+
+* Fix - Corrected the domain sent with license validation and plugin download requests on multisite networks whose network site address was saved without http:// or https://, so licenses validate instead of failing with "missing a valid domain".
+* Fix - Kept the Event Date Time panel open when navigating months in a recurrence date picker in the block editor, so the calendar no longer closed the panel or jumped to the corner of the screen.
+* Fix - Kept the QR Code modal's sizing from shrinking other dialogs on the event and series edit screens, so the Move Ticket dialog opens full size with its Finish button in view.
+* Fix - Restored the readable label on today's date, the current month and the current year in the views' date picker when a Customizer accent color is set, and made the Customizer live preview apply style changes again.
+* Fix - Restored the Support Access grant on the Help page, which failed with "Encryption key could not be fetched" because the vendor public key was requested from an address that had started redirecting to another site.
+* Fix - Stopped event forms from creating a duplicate organizer when an existing organizer's name was typed instead of selected.
+* Fix - Stopped event forms from erasing or replacing an existing venue's address and phone when its name was typed instead of selected.
+* Fix - Treated a password-protected event as unlocked while the REST API single event endpoint builds its data for a request that sent the right password, so add-ons no longer hide content from it.
+* Security - Added additional protection when saving events through the REST API. Props to HyeonGyun Yim for reporting.
+* Security - Limited the calendar view scripts to the calendars The Events Calendar rendered and to the tooltip content those calendars printed. Props to Santh for reporting.
+* Language - 0 new strings added, 79 updated, 0 fuzzied, and 0 obsoleted.
+
+### [6.18.4.1] 2026-11-19
+
+* Fix - Resolved a multisite fatal error, "Cannot redeclare check_upload_size()", that could happen when a plugin or theme loaded WordPress admin files after an Events Calendar database query.
+* Security - Added additional protection to how Venues and Organizers are saved. Props to Dthangws for reporting.
+* Security - Added additional protection to the details of password-protected Events, Venues and Organizers in the WordPress REST API.
+* Security - Added additional protection to the Venue and Organizer details shown on Event pages and in the calendar views.
+* Security - Hardened how dependent form fields look up the field they depend on. Props to ytaero for reporting.
+* Security - Hardened the CSV importer. Props to Cavid Gulaliyev for reporting.
+* Security - Strengthened the permission checks on organizer and venue statuses set through the REST API.
+* Security - Tightened access checks on the calendar export. Props to peppa for reporting.
+* Security - Tightened shortcode handling in the Single Event block. Props to Pham Cong Lap (Clapboiz) of HPT VN for reporting.
+* Tweak - Added filters: `tec_events_editor_password_protected_meta`
+* Tweak - Changed views: `blocks/event-organizer`, `blocks/event-venue`, `blocks/parts/map`, `blocks/parts/organizer`, `blocks/parts/venue`, `integrations/elementor/widgets/event-organizer/details`, `integrations/elementor/widgets/event-venue/single-venue`, `modules/meta/map`, `modules/meta/organizer`, `modules/meta/venue`, `v2/day/event/venue`, `v2/latest-past/event/venue`, `v2/list/event/venue`
+* Language - 1 new strings added, 74 updated, 0 fuzzied, and 0 obsoleted.
+
+### [6.18.4] 2026-11-12
+
+* Fix - Avoided a fatal error when a database table prefix of 31 or more characters pushed the migrations table name past MySQL's 64-character limit, added an admin notice explaining how to shorten the prefix, and stopped the Shepherd tables error notice from causing an error when displayed.
+* Fix - Changed the System Information copy button on the Troubleshooting page to copy plain text, so pasted system details take the destination's text color instead of arriving as invisible white text.
+* Fix - Corrected the arguments passed to the before and after event HTML filters, so a callback that requires both no longer causes a fatal error on single event pages.
+* Fix - Loaded the event editor stylesheets directly into the WordPress 7.1 editor canvas, removing the "added to the iframe incorrectly" browser console warnings.
+* Fix - Loaded the shared block editor stylesheet directly into the WordPress 7.1 editor canvas, removing the "added to the iframe incorrectly" browser console warning.
+* Fix - Prevented a fatal error on sites with Event Aggregator active when a comment query passed its comment type as an array.
+* Fix - Prevented a fatal error when another plugin runs the save_post action with only the post ID.
+* Fix - Prevented a fatal error, and skipped event saves later in the same request, when another plugin runs the save_post action without the post.
+* Fix - Stopped a critical error on the Scheduled Imports tab when Apply was clicked without choosing a bulk action.
+* Security - Hardened the output of the settings page closing form element.
+* Tweak - Pointed the "Learn how to get an active license" link on the Setup Guide page to a working page instead of a removed article.
+* Tweak - Pointed the "Learn how to get live support" link on the Help page to a working page instead of a removed article.
+* Tweak - Pointed the Zapier API keys help link to the Zapier knowledgebase article and removed an outdated link from the Zapier Endpoint Dashboard.
+* Tweak - Removed outdated "Read more" and "Learn more" links from the block editor and URL import settings, and pointed the Meetup API key link to the Integrations Import tab.
+* Language - 0 new strings added, 0 updated, 0 fuzzied, and 0 obsoleted.
+
 ### [6.18.3.1] 2026-11-05
 
 * Fix - Passed the input attributes a date picker is given, such as its accessible name and disabled state, through to its input field.

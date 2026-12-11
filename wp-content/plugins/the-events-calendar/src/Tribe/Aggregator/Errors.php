@@ -75,6 +75,14 @@ class Tribe__Events__Aggregator__Errors {
 			__( 'You do not have permission to delete this record.', 'the-events-calendar' )
 		);
 		tribe_register_error(
+			'core:aggregator:run-import-not-scheduled',
+			__( 'Only scheduled imports can be run from this screen.', 'the-events-calendar' )
+		);
+		tribe_register_error(
+			'core:aggregator:run-import-permissions',
+			__( 'You do not have permission to run this import.', 'the-events-calendar' )
+		);
+		tribe_register_error(
 			'core:aggregator:http_request-limit',
 			__(
 				'During scheduled import, the limit of HTTP requests was reached and the import was rescheduled.',
@@ -190,6 +198,7 @@ class Tribe__Events__Aggregator__Errors {
 	 * Note: On WP 4.1 and above
 	 *
 	 * @since 4.3.2
+	 * @since 6.18.4 Accepts the query's `type` as an array as well as a string.
 	 *
 	 * @param obj $query WordPress Comment Query Object
 	 *
@@ -208,8 +217,13 @@ class Tribe__Events__Aggregator__Errors {
 			return;
 		}
 
+		$type = $query->query_vars['type'];
+
 		// If we passed this type is because we want to query it
-		if ( false !== strpos( $query->query_vars['type'], self::$comment_type ) ) {
+		if (
+			( is_string( $type ) && false !== strpos( $type, self::$comment_type ) ) ||
+			( is_array( $type ) && in_array( self::$comment_type, $type, true ) )
+		) {
 			return;
 		}
 

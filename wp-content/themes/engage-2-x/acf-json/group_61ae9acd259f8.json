@@ -34,7 +34,7 @@
                 "class": "",
                 "id": ""
             },
-            "message": "<p><strong>Default colors:<\/strong><\/p>\r\n<ul>\r\n<li>Blue: #30383D<\/li>\r\n<li>Red: #AE542D<\/li>\r\n<li>Orange: #CC6B00<\/li>\r\n<li>Black: #1A1919<\/li>\r\n<\/ul>\r\n\r\n<p><strong>You can add the animation to any image you insert into the WYSIWYG editor:<\/strong><\/p>\r\n<ol>\r\n<li>Click image & Edit pencil<\/li>\r\n<li>Toggle \"Advanced Options\"<\/li>\r\n<li>Add this class name to the \"Image CSS Class\": <pre>fade-in-up-1<\/pre><\/li>\r\n<\/ol>\r\n<p><strong>Tip<\/strong><\/p>\r\n<p>If you do not want to show an element, leave it blank or clear it's value. <em>Elements without a value are not rendered on the front end.<\/em><\/p>",
+            "message": "<p><strong>Default colors:<\/strong><\/p>\r\n<ul>\r\n<li>Blue: #30383D<\/li>\r\n<li>Red: #AE542D<\/li>\r\n<li>Orange: #CC6B00<\/li>\r\n<li>Black: #1A1919<\/li>\r\n<\/ul>\r\n\r\n<p><strong>You can add the animation to any image you insert into the WYSIWYG editor:<\/strong><\/p>\r\n<ol>\r\n<li>Click image & Edit pencil<\/li>\r\n<li>Toggle \"Advanced Options\"<\/li>\r\n<li>Add this class name to the \"Image CSS Class\": <pre>fade-in-up-1<\/pre><\/li>\r\n<\/ol>\r\n<p><strong>Tip<\/strong><\/p>\r\n<p>If you do not want to show an element, leave it blank or clear it's value. <em>Elements without a value are not rendered on the front end.<\/em><\/p>\r\n\r\n<p><strong>Editor tip:<\/strong> Prefer adding sections as you need them rather than duplicating an entire prior-year report into one draft. Each section adds more editors and images to the edit screen.<\/p>",
             "new_lines": "wpautop",
             "esc_html": 0
         },
@@ -234,7 +234,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 0,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_672378122d870",
@@ -694,7 +694,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6722b6176aff3",
@@ -723,7 +723,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6747b8a34cfc6",
@@ -757,7 +757,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_674fc37fd6628",
@@ -807,7 +807,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6722b63a44a9d",
@@ -828,7 +828,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6722b63f44a9e",
@@ -857,7 +857,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6747b8b94cfc7",
@@ -891,7 +891,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_674fc3c5d6629",
@@ -941,7 +941,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_6723744e2b21b",
@@ -2104,7 +2104,7 @@
                                     "tabs": "all",
                                     "toolbar": "full",
                                     "media_upload": 0,
-                                    "delay": 0,
+                                    "delay": 1,
                                     "parent_repeater": "field_61afc4a75b359"
                                 }
                             ]
@@ -2453,7 +2453,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_61aeae5b83983",
@@ -2606,7 +2606,7 @@
                             "tabs": "visual",
                             "toolbar": "basic",
                             "media_upload": 0,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_61aeb1744cf80",
@@ -2626,7 +2626,7 @@
                             "tabs": "visual",
                             "toolbar": "full",
                             "media_upload": 0,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_61aeb1944cf81",
@@ -2686,7 +2686,7 @@
                             "tabs": "visual",
                             "toolbar": "full",
                             "media_upload": 0,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_61aeb1d04cf84",
@@ -2746,7 +2746,7 @@
                             "tabs": "visual",
                             "toolbar": "full",
                             "media_upload": 0,
-                            "delay": 0
+                            "delay": 1
                         }
                     ],
                     "min": "",
@@ -2794,7 +2794,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_61aeb5302939a",
@@ -3272,7 +3272,7 @@
                                     "tabs": "all",
                                     "toolbar": "full",
                                     "media_upload": 1,
-                                    "delay": 0,
+                                    "delay": 1,
                                     "parent_repeater": "field_61aec13b653a1"
                                 },
                                 {
@@ -4192,7 +4192,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_67237414a8f0f",
@@ -4837,7 +4837,7 @@
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 1,
-                            "delay": 0
+                            "delay": 1
                         },
                         {
                             "key": "field_672374e57ca95",
@@ -5388,7 +5388,7 @@
                                     "tabs": "all",
                                     "toolbar": "full",
                                     "media_upload": 1,
-                                    "delay": 0,
+                                    "delay": 1,
                                     "parent_repeater": "field_6721597d7c6c7"
                                 },
                                 {
@@ -5544,20 +5544,6 @@
                 "operator": "==",
                 "value": "page-annual-report.php"
             }
-        ],
-        [
-            {
-                "param": "page_template",
-                "operator": "==",
-                "value": "default"
-            }
-        ],
-        [
-            {
-                "param": "page_template",
-                "operator": "==",
-                "value": "default"
-            }
         ]
     ],
     "menu_order": 1,
@@ -5570,7 +5556,8 @@
     "description": "",
     "show_in_rest": 0,
     "display_title": "",
-    "allow_ai_access": false,
+    "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1782761294
+    "allow_ai_access": false,
+    "modified": 1797021696
 }

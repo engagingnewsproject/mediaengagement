@@ -2,9 +2,9 @@
   'root' => 
   array (
     'name' => 'the-events-calendar/tribe-common',
-    'pretty_version' => 'dev-main',
-    'version' => 'dev-main',
-    'reference' => '3da1eb1be17960e744e4ad93bda9e95bdf00c919',
+    'pretty_version' => 'dev-release/M26.umbreon',
+    'version' => 'dev-release/M26.umbreon',
+    'reference' => '4606af0111c18a4e7f7fc9942f61d36a022503a9',
     'type' => 'wordpress-plugin',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
@@ -64,9 +64,9 @@
     ),
     'nyholm/psr7' => 
     array (
-      'pretty_version' => '1.8.2',
-      'version' => '1.8.2.0',
-      'reference' => 'a71f2b11690f4b24d099d6b16690a90ae14fc6f3',
+      'pretty_version' => '1.8.3',
+      'version' => '1.8.3.0',
+      'reference' => '26c1581611614447a5ff753a450390a23f3e323e',
       'type' => 'library',
       'install_path' => __DIR__ . '/../nyholm/psr7',
       'aliases' => 
@@ -196,9 +196,9 @@
     ),
     'stellarwp/db' => 
     array (
-      'pretty_version' => '1.2.0',
-      'version' => '1.2.0.0',
-      'reference' => 'f92d6ae0bcd74a3f526b023bb2d6ecd13227ef96',
+      'pretty_version' => '1.3.1',
+      'version' => '1.3.1.0',
+      'reference' => 'b7eb19523302c25b40b9a8d6484ab72c900ab5d7',
       'type' => 'library',
       'install_path' => __DIR__ . '/../stellarwp/db',
       'aliases' => 
