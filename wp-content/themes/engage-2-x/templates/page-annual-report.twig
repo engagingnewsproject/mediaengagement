@@ -31,6 +31,7 @@
 	<section class="grid--flex">
 
 		{% for main in post.meta('main') %}
+			{% set id = null %}
 			{# DIRECTOR #}
 			{% if main.acf_fc_layout == 'director' %}
 				<section class="ann__sct ann__sct_split ann__width-page">
@@ -357,7 +358,7 @@
 					}
 					</style>
 				{% endif %}
-				<footer class="ann__sct ann__sct_footer wrapper--pad-huge" {% if main.background_color %}style="background-color:{{main.background_color}};"{% endif %} id="footer">
+				<footer class="ann__sct ann__sct_footer wrapper--pad-huge" {% if main.background_color %}style="background-color:{{main.background_color}};"{% endif %} id="site-footer">
 					{% if main.contact_info %}
 						<div class="ann__contact_info">
 							{{ main.contact_info|raw }}
@@ -370,7 +371,7 @@
 								{% set path, name, ending = 'assets/img/icon-', name, '.svg' %}
 								{% set svg = [path, name, ending]|join %}
 								<div class="social item-animate">
-									<a href="{{ social.social_url }}" target="_blank">
+									<a href="{{ social.social_url }}" target="_blank" rel="noopener noreferrer">
 										{{ source(svg)|raw }}
 										{% if main.social_show_handle %}
 											{{ social.social_handle }}
@@ -382,7 +383,6 @@
 					</div>
 					{% if main.gift_button_text %}
 						<div class="ann__gift_btn">
-						{% if condition %}{% endif %}
 							<a href="{{ main.gift_button_url }}" class="btn--ghost fade-in-up-1" {% if main.button_color %}style="color:{{main.button_color}};border-color:{{main.button_color}};"{% endif %}>
 								{{ main.gift_button_text }}
 							</a>
@@ -426,7 +426,7 @@
 													{% endif %}
 													<div class="ann__wysiwyg-wrap container--xl item-animate">{{ main.parallax_text|raw }}</div>
 													{% if main.parallax_bar %}
-														<hr class="ann__sct_parallax-bar item-parallax-bar-scale" style="background-color:{{ main.parallax_bar }}"></hr>
+														<hr class="ann__sct_parallax-bar item-parallax-bar-scale" style="background-color:{{ main.parallax_bar }}">
 													{% endif %}
 												{% endif %}
 											</div>
@@ -456,8 +456,6 @@
 									</section>
 								{# LANDING #}
 								{% elseif main.acf_fc_layout == 'landing' %}
-								{% if main.landing_title_position_vertically == 'top' %}{% endif %}
-								
 									<section class="ann__landing {% if main.landing_animation == 'arrows' %}ann__landing_arrows{% else %}ann__landing_background ann__sct_parallax{% endif %}" style="{% if main.background.background_color %}background-color:{{main.background.background_color}};{% endif %}">
 										{% if main.landing_animation == 'circles' %}
 											<div class="ann__landing_circle_container">
@@ -472,7 +470,7 @@
 															<text class="ann__landing_circle_cme ann__landing_fade_in ann__landing_fade_in_delay_1" dominant-baseline="central";>
 																	<tspan x="0" y="20" dominant-baseline="central">CENTER FOR MEDIA ENGAGEMENT</tspan>
 															</text>
-															<text class="ann__landing_circle_2023 ann__landing_fade_in ann__landing_fade_in_delay_2" dominant-baseline="hanging";>
+															<text class="ann__landing_circle_year ann__landing_fade_in ann__landing_fade_in_delay_2" dominant-baseline="hanging";>
 																	<tspan x="0" y="60" dominant-baseline="hanging">{% if main.landing_header_year %}{{main.landing_header_year}}{% endif %}</tspan>
 															</text>
 													</g>
@@ -597,7 +595,7 @@
 																class="ann__landing_logo ann__landing_fade_in_and_up_delay_3"
 																loading="eager" />
 													{% endif %}
-													<a class="btn btn--ghost btn--ghost-square" style="border-color: rgba({{ btn_color }}, {{ alpha }}); color: rgba({{ btn_color }}, {{ alpha }});" href="{{ main.button_url }}" {% if main.button_external %}target="_blank"{% endif %}>{{ main.button_text }}</a>
+													<a class="btn btn--ghost btn--ghost-square" style="border-color: rgba({{ btn_color }}, {{ alpha }}); color: rgba({{ btn_color }}, {{ alpha }});" href="{{ main.button_url }}" {% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ main.button_text }}</a>
 												</div>
 												<style>
 													.btn--ghost-square:hover {
