@@ -77,8 +77,10 @@ class Theme
 		} else {
 			add_action('admin_init', [$this, 'enqueueStylesEditor']);
 			add_action('admin_enqueue_scripts', [$this, 'dequeueFrontendScriptsInAdmin'], 999);
+			add_action('admin_enqueue_scripts', [$this, 'dequeueHeavyAssetsOnAnnualReportEdit'], 999);
 			add_action('admin_enqueue_scripts', [$this, 'fixDlmXhrJqueryOrderInAdmin'], 20);
 			add_action('admin_enqueue_scripts', [$this, 'ensureNinjaFormsMarionetteDepsOnWidgets'], 1);
+			add_filter('use_block_editor_for_post', [$this, 'disableBlockEditorForAnnualReport'], 100, 2);
 			add_filter('manage_pages_columns', [$this, 'addTemplateColumn']);
 			add_action('manage_pages_custom_column', [$this, 'displayTemplateColumn'], 10, 2);
 			add_filter('manage_edit-page_sortable_columns', [$this, 'sortableTemplateColumn']);
@@ -299,6 +301,124 @@ class Theme
 	{
 		wp_dequeue_script('engage/js');
 		wp_dequeue_script('homepage/js');
+	}
+
+	/**
+	 * Annual Report pages use ACF flexible content, not the block canvas.
+	 * Keep the block editor off for that template only so Classic + ACF stay lighter.
+	 *
+	 * @param bool     $use_block_editor Whether the post can use the block editor.
+	 * @param \WP_Post $post             Post being edited.
+	 */
+	public function disableBlockEditorForAnnualReport($use_block_editor, $post)
+	{
+		if (!$post instanceof \WP_Post || $post->post_type !== 'page') {
+			return $use_block_editor;
+		}
+
+		if ($this->isAnnualReportPageTemplate($post->ID)) {
+			return false;
+		}
+
+		return $use_block_editor;
+	}
+
+	/**
+	 * On Annual Report edit screens, drop Rank Math Content AI / analyzer and Events Calendar
+	 * Gutenberg bundles that still load under Classic and inflate the editor.
+	 */
+	public function dequeueHeavyAssetsOnAnnualReportEdit(): void
+	{
+		if (!$this->isAnnualReportEditScreen()) {
+			return;
+		}
+
+		$script_handles = [
+			'rank-math-content-ai',
+			'rank-math-content-ai-page',
+			'rank-math-analyzer',
+			'rank-math-pro-analyzer',
+			'tribe-common-gutenberg-main',
+			'tribe-common-gutenberg-vendor',
+			'tribe-events-editor',
+			'tribe-events-admin',
+		];
+		$style_handles = [
+			'rank-math-content-ai',
+			'rank-math-content-ai-page',
+			'tribe-common-gutenberg-main',
+			'tribe-common-gutenberg-vendor',
+		];
+
+		foreach ($script_handles as $handle) {
+			wp_dequeue_script($handle);
+			wp_deregister_script($handle);
+		}
+		foreach ($style_handles as $handle) {
+			wp_dequeue_style($handle);
+			wp_deregister_style($handle);
+		}
+
+		// Catch Content AI / TEC Gutenberg assets registered under alternate handles.
+		global $wp_scripts, $wp_styles;
+		if (isset($wp_scripts->registered) && is_array($wp_scripts->registered)) {
+			foreach ($wp_scripts->registered as $handle => $script) {
+				$src = isset($script->src) ? (string) $script->src : '';
+				if (
+					strpos($src, '/content-ai/') !== false
+					|| strpos($src, 'content-ai.js') !== false
+					|| strpos($src, '/admin/js/analyzer.js') !== false
+					|| strpos($src, 'tribe-common-gutenberg') !== false
+					|| (strpos($src, 'the-events-calendar') !== false && strpos($src, 'gutenberg') !== false)
+				) {
+					wp_dequeue_script($handle);
+					wp_deregister_script($handle);
+				}
+			}
+		}
+		if (isset($wp_styles->registered) && is_array($wp_styles->registered)) {
+			foreach ($wp_styles->registered as $handle => $style) {
+				$src = isset($style->src) ? (string) $style->src : '';
+				if (
+					strpos($src, '/content-ai/') !== false
+					|| strpos($src, 'tribe-common-gutenberg') !== false
+				) {
+					wp_dequeue_style($handle);
+					wp_deregister_style($handle);
+				}
+			}
+		}
+	}
+
+	/**
+	 * True when the current admin screen is editing a page that uses the Annual Report template.
+	 */
+	protected function isAnnualReportEditScreen(): bool
+	{
+		if (!function_exists('get_current_screen')) {
+			return false;
+		}
+
+		$screen = get_current_screen();
+		if (!$screen || $screen->base !== 'post' || $screen->post_type !== 'page') {
+			return false;
+		}
+
+		$post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
+		if (!$post_id && isset($_POST['post_ID'])) {
+			$post_id = absint($_POST['post_ID']);
+		}
+
+		return $post_id > 0 && $this->isAnnualReportPageTemplate($post_id);
+	}
+
+	/**
+	 * True when the page template slug is the Annual Report template.
+	 */
+	protected function isAnnualReportPageTemplate(int $post_id): bool
+	{
+		$template = get_page_template_slug($post_id);
+		return $template === 'page-annual-report.php';
 	}
 
 	/**
