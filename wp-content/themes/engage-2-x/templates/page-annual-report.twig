@@ -456,7 +456,82 @@
 									</section>
 								{# LANDING #}
 								{% elseif main.acf_fc_layout == 'landing' %}
-									<section class="ann__landing {% if main.landing_animation == 'arrows' %}ann__landing_arrows{% else %}ann__landing_background ann__sct_parallax{% endif %}" style="{% if main.background.background_color %}background-color:{{main.background.background_color}};{% endif %}">
+									<section class="ann__landing {% if main.landing_animation == 'arrows' %}ann__landing_arrows{% elseif main.landing_animation == 'network' %}ann__landing_network ann__sct_parallax{% else %}ann__landing_background ann__sct_parallax{% endif %}"{% if main.landing_animation != 'network' and main.background.background_color %} style="background-color:{{main.background.background_color}};"{% endif %}>
+										{% if main.landing_animation == 'network' and main.landing_header_year %}
+											{% set network_bg_url = main.background.background_image ? get_image(main.background.background_image).src : null %}
+											{% set network_year = main.landing_header_year|trim %}
+											{% set network_year_top = network_year|slice(0, 2) %}
+											{% set network_year_bottom = network_year|slice(2, 2) %}
+											{# PDF cover: white CME bar, then parallax body with ANNUAL REPORT + stacked year #}
+											<div class="ann__landing_network_topbar">
+												<p class="ann__landing_network_topbar_text">Center for Media Engagement</p>
+											</div>
+											<div class="ann__landing_network_body">
+												{% if network_bg_url %}
+													<div
+														id="parallax-layer-{{ loop.index }}"
+														class="ann__landing_network_parallax"
+														style="background-image:url({{ network_bg_url }});"
+														aria-hidden="true"
+													></div>
+												{% endif %}
+												<div class="ann__landing_network_scrim" aria-hidden="true"></div>
+												{% if main.landing_header_top or main.landing_header_bottom %}
+													<h1 class="ann__landing_network_title">
+														{% if main.landing_header_top %}{{ main.landing_header_top }}{% endif %}
+														{% if main.landing_header_top and main.landing_header_bottom %} {% endif %}
+														{% if main.landing_header_bottom %}{{ main.landing_header_bottom }}{% endif %}
+													</h1>
+												{% endif %}
+												<div class="ann__landing_network_year_wrap">
+													<p
+														class="ann__landing_network_year"
+														aria-label="{{ network_year }}"
+														{% if network_bg_url %}style="background-image:url({{ network_bg_url }});"{% endif %}
+													>
+														{% if network_year_bottom %}
+															<span class="ann__landing_network_year_row" aria-hidden="true">{{ network_year_top }}</span>
+															<span class="ann__landing_network_year_row" aria-hidden="true">{{ network_year_bottom }}</span>
+														{% else %}
+															<span class="ann__landing_network_year_row">{{ network_year }}</span>
+														{% endif %}
+													</p>
+												</div>
+												{% if main.button_text %}
+													{% set red = main.button_color.red ~ ', ' %}
+													{% set green = main.button_color.green ~ ', ' %}
+													{% set blue = main.button_color.blue %}
+													{% set alpha = main.button_color.alpha %}
+													{% set btn_color = red ~ green ~ blue %}
+													<div class="ann__landing_network_cta">
+														<a class="btn btn--ghost btn--ghost-square" style="border-color: rgba({{ btn_color }}, {{ alpha }}); color: rgba({{ btn_color }}, {{ alpha }});" href="{{ main.button_url }}" {% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ main.button_text }}</a>
+													</div>
+												{% endif %}
+											</div>
+											{% if network_bg_url %}
+												<script>
+													(function() {
+														const parallaxLayer = document.getElementById('parallax-layer-{{ loop.index }}');
+														if (!parallaxLayer) return;
+														const section = parallaxLayer.closest('.ann__landing_network');
+														const yearEl = section ? section.querySelector('.ann__landing_network_year') : null;
+
+														function updateParallax() {
+															const rect = parallaxLayer.getBoundingClientRect();
+															const distanceFromTop = rect.top + window.scrollY;
+															const scrollPosition = window.pageYOffset;
+															const offset = (scrollPosition - distanceFromTop) * 0.35;
+															const pos = 'center calc(50% + ' + offset + 'px)';
+															parallaxLayer.style.backgroundPosition = pos;
+															if (yearEl) yearEl.style.backgroundPosition = pos;
+														}
+
+														updateParallax();
+														document.addEventListener('scroll', updateParallax, { passive: true });
+													})();
+												</script>
+											{% endif %}
+										{% endif %}
 										{% if main.landing_animation == 'circles' %}
 											<div class="ann__landing_circle_container">
 												<svg class="ann__landing_circle_svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
@@ -559,6 +634,7 @@
 											</div>
 										{% endif %}
 										
+										{% if main.landing_animation != 'network' %}
 										<div class="ann__landing_header_wrap {% if main.landing_animation == 'arrows' %}ann__landing_header_wrap_arrows{% endif %}">
 											<div class="header-container">
 												{% if main.landing_header_top is defined and main.landing_header_top and main.landing_header_bottom is defined and main.landing_header_bottom %}
@@ -604,7 +680,8 @@
 												</style>
 											{% endif %}
 										</div>
-										{% if main.background.background_image %}
+										{% endif %}
+										{% if main.landing_animation != 'network' and main.background.background_image %}
 											<div id="parallax-layer-{{ loop.index }}" class="ann__sct_parallax__layer--back" style="background-image:url({{ get_image(main.background.background_image).src }});"></div>
 											{% if main.background.background_image_parallax %}
 												<script>

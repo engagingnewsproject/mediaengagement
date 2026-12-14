@@ -3575,7 +3575,8 @@
                             },
                             "choices": {
                                 "circles": "Circles",
-                                "arrows": "Arrows"
+                                "arrows": "Arrows",
+                                "network": "Network (masked year)"
                             },
                             "default_value": "circles",
                             "return_format": "value",
@@ -5559,5 +5560,5 @@
     "enable_acf_abilities": true,
     "ai_description": "",
     "allow_ai_access": false,
-    "modified": 1797021696
+    "modified": 1797280504
 }

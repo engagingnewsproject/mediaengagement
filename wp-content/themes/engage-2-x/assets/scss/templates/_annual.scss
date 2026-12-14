@@ -1355,6 +1355,163 @@ svg.deco-border-svg {
 		background-position: center;
 	}
 
+	// PDF cover layout: white CME bar + dark parallax body (mobile-first)
+	&_network {
+		background-color: #fff;
+		flex-direction: column;
+		justify-content: flex-start;
+		align-items: stretch;
+		min-height: 100vh;
+		height: 100vh;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	&_network_topbar {
+		position: relative;
+		z-index: 5;
+		flex: 0 0 auto;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		background-color: #fff;
+		padding: 0.85rem 1rem 0.35rem;
+		min-height: 3.25rem;
+
+		@include media($phablet) {
+			min-height: 3.75rem;
+			padding: 1rem 1.5rem 0.4rem;
+		}
+	}
+
+	&_network_topbar_text {
+		margin: 0;
+		font-family: $font-family-founders-grotesk-bold;
+		font-size: clamp(0.7rem, 3.4vw, 1.15rem);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1;
+		text-align: center;
+		text-transform: uppercase;
+		color: #1a1a1a;
+		// PDF: CME sits on the white/dark seam
+		transform: translateY(45%);
+	}
+
+	&_network_body {
+		position: relative;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-height: 0;
+		overflow: hidden;
+		padding: 2.25rem 1rem 1.25rem;
+
+		@include media($phablet) {
+			padding: 2.75rem 1.5rem 1.5rem;
+		}
+
+		@include media($tablet) {
+			padding: 3rem 2rem 2rem;
+		}
+	}
+
+	&_network_parallax {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-color: #0a1018;
+		background-size: cover;
+		background-repeat: no-repeat;
+		background-position: center center;
+		pointer-events: none;
+	}
+
+	&_network_scrim {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background-color: rgba(52, 63, 73, 0.95);
+		pointer-events: none;
+	}
+
+	&_network_title {
+		position: relative;
+		z-index: 3;
+		margin: 0 0 0.35rem;
+		font-family: $font-family-founders-grotesk-bold;
+		font-size: clamp(1.75rem, 8.5vw, 3.5rem);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		text-align: center;
+		text-transform: uppercase;
+		color: #fff;
+	}
+
+	&_network_year_wrap {
+		position: relative;
+		z-index: 2;
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	&_network_year {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		width: 100%;
+		max-width: 100%;
+		line-height: 0.82;
+		font-family: $font-family-founders-grotesk-bold;
+		font-weight: 700;
+		// Stacked 20/26 — size to fit remaining body height on mobile
+		font-size: clamp(4.5rem, 28vw, 18rem);
+		letter-spacing: -0.02em;
+		text-align: center;
+		text-transform: none;
+		color: #5a9fbf;
+		background-color: transparent;
+		background-size: 180% auto;
+		background-repeat: no-repeat;
+		background-position: center center;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+
+		@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+			color: #5a9fbf;
+			-webkit-text-fill-color: #5a9fbf;
+		}
+	}
+
+	&_network_year_row {
+		display: block;
+		width: 100%;
+	}
+
+	&_network_cta {
+		position: relative;
+		z-index: 3;
+		margin-top: auto;
+		padding-top: 0.75rem;
+
+		.btn--ghost-square {
+			border-color: rgba(255, 255, 255, 0.85);
+			color: rgba(255, 255, 255, 0.95);
+		}
+	}
+
 	&_header_container {
 		padding-left: 1rem;
 		border-left: 7px solid #3c4952;
