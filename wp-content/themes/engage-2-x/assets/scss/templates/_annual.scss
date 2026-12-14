@@ -1387,7 +1387,7 @@ svg.deco-border-svg {
 	&_network_topbar_text {
 		margin: 0;
 		font-family: $font-family-founders-grotesk-bold;
-		font-size: clamp(0.7rem, 3.4vw, 1.15rem);
+		font-size: clamp(0.7rem, 3.4vw, 2.15rem);
 		font-weight: 700;
 		letter-spacing: 0.06em;
 		line-height: 1;
@@ -1406,14 +1406,14 @@ svg.deco-border-svg {
 		align-items: center;
 		min-height: 0;
 		overflow: hidden;
-		padding: 2.25rem 1rem 1.25rem;
+		padding: 0.25rem 1rem 1.25rem;
 
 		@include media($phablet) {
 			padding: 2.75rem 1.5rem 1.5rem;
 		}
 
 		@include media($tablet) {
-			padding: 3rem 2rem 2rem;
+			padding: 0.25rem 2rem 2rem;
 		}
 	}
 
@@ -1422,10 +1422,16 @@ svg.deco-border-svg {
 		inset: 0;
 		z-index: 0;
 		background-color: #0a1018;
-		background-size: cover;
+		// Extra size so mouse/scroll shifts don’t show edges
+		background-size: 115% auto;
 		background-repeat: no-repeat;
 		background-position: center center;
 		pointer-events: none;
+		will-change: background-position;
+
+		@include media($tablet) {
+			background-size: 120% auto;
+		}
 	}
 
 	&_network_scrim {
@@ -1465,45 +1471,66 @@ svg.deco-border-svg {
 
 	&_network_year {
 		display: flex;
+		// Mobile: stacked 20 / 26 — size set by fitYear() JS to match title width / wrap height
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		margin: 0;
-		width: 100%;
+		width: max-content;
 		max-width: 100%;
-		line-height: 0.82;
+		line-height: 1;
 		font-family: $font-family-founders-grotesk-bold;
 		font-weight: 700;
-		// Stacked 20/26 — size to fit remaining body height on mobile
-		font-size: clamp(4.5rem, 28vw, 18rem);
+		font-size: clamp(4rem, 40vw, 12rem); // fallback before JS fit
 		letter-spacing: -0.02em;
 		text-align: center;
 		text-transform: none;
 		color: #5a9fbf;
 		background-color: transparent;
-		background-size: 180% auto;
+		// Height-led so stacked year is covered without stretching the mesh
+		background-size: auto 160%;
 		background-repeat: no-repeat;
 		background-position: center center;
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
 		color: transparent;
+		will-change: background-position;
 
 		@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
 			color: #5a9fbf;
 			-webkit-text-fill-color: #5a9fbf;
 		}
+
+		// Desktop: single line 2026 — width-led
+		@include media($tablet) {
+			flex-direction: row;
+			flex-wrap: nowrap;
+			justify-content: center;
+			font-size: clamp(6rem, 28vw, 22rem); // fallback before JS fit
+			background-size: 160% auto;
+		}
 	}
 
 	&_network_year_row {
 		display: block;
-		width: 100%;
+		width: auto;
+
+		// Space between stacked 20 / 26 (mobile). More negative = tighter.
+		+ .ann__landing_network_year_row {
+			margin-top: -0.12em;
+
+			@include media($tablet) {
+				margin-top: 0;
+			}
+		}
 	}
 
 	&_network_cta {
 		position: relative;
 		z-index: 3;
-		margin-top: auto;
+		flex: 0 0 auto;
+		margin-top: 0;
 		padding-top: 0.75rem;
 
 		.btn--ghost-square {
@@ -2413,5 +2440,60 @@ svg.deco-border-svg {
 		transform: translate(calc(-25vw + 36px), calc(-30vh + 37px)) scale(0.8);
 		transform-origin: center;
 		animation: slideInSquare1 1s cubic-bezier(0.47, 0, 0.745, 0.715) 2.8s forwards;
+	}
+}
+
+// 2026 only — Anton for headers / all-caps / former Founders display text.
+// Prior-year pages omit .ann--2026 and keep shared Founders + inherited faces.
+.ann--2026 {
+	.ann__header,
+	.ann__header_main,
+	.ann__header_bolded,
+	.ann__subtitle,
+	.ann__subheader,
+	.ann__grid_title,
+	.ann__landing_header,
+	.ann__landing_header_top,
+	.ann__landing_header_bottom,
+	.ann__content-table_header,
+	.ann__content-table_header-top,
+	.ann__content-table_header-bottom,
+	.ann__content-table_page-title,
+	blockquote,
+	.founders,
+	.ann__landing_circle_logo text,
+	.ann__landing_network_topbar_text,
+	.ann__landing_network_title,
+	.ann__landing_network_year {
+		font-family: $font-family-anton;
+	}
+
+	// Anton is Regular 400 only — drop Founders tracking/faux-bold on the network hero.
+	.ann__landing_network_topbar_text,
+	.ann__landing_network_title,
+	.ann__landing_network_year {
+		font-weight: 400;
+		letter-spacing: 0;
+	}
+
+	// Sketch/PDF page is 2550px wide. Gauge sizes → vw so the 132:238 (~1.8×) ratio
+	// holds at a readable scale (not 1.8× the old tiny topbar).
+	.ann__landing_network_topbar {
+		// Beat base + phablet shorthand padding; CME flush to bottom edge of white bar.
+		min-height: 0;
+		align-items: flex-end;
+		padding: 4.75rem 1.5rem 0;
+	}
+
+	.ann__landing_network_topbar_text {
+		font-size: clamp(1rem, 6.2vw, 2.75rem); // Sketch CME 132 / 2550
+		letter-spacing: 0.03em;
+		line-height: 0.85; // Anton caps sit on the bar edge (less em-box gap under glyphs)
+		transform: none; // drop seam translateY(45%)
+	}
+
+	.ann__landing_network_title {
+		font-size: clamp(1.8rem, 11.2vw, 5rem); // Sketch AR ~238 / 2550 (~1.8× CME)
+		letter-spacing: 0.1em;
 	}
 }

@@ -3391,6 +3391,27 @@
                             "selected": 0
                         },
                         {
+                            "key": "field_693f0a1b2c001",
+                            "label": "Top bar text",
+                            "name": "landing_topbar_text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "White top bar label (Network landing). Example: Center for Media Engagement",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "100",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "allow_in_bindings": 1,
+                            "placeholder": "Center for Media Engagement",
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
                             "key": "field_66fd677c7aad0",
                             "label": "Header year",
                             "name": "landing_header_year",
@@ -3588,6 +3609,35 @@
                             "placeholder": "",
                             "create_options": 0,
                             "save_options": 0
+                        },
+                        {
+                            "key": "field_693f0a1b2c002",
+                            "label": "Mouse parallax",
+                            "name": "landing_mouse_parallax",
+                            "aria-label": "",
+                            "type": "true_false",
+                            "instructions": "Network landing: shift the mesh with the cursor on desktop.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "message": "",
+                            "default_value": 1,
+                            "allow_in_bindings": 0,
+                            "ui_on_text": "On",
+                            "ui_off_text": "Off",
+                            "ui": 1
                         },
                         {
                             "key": "field_6942d66f08c23",
@@ -5560,5 +5610,5 @@
     "enable_acf_abilities": true,
     "ai_description": "",
     "allow_ai_access": false,
-    "modified": 1797280504
+    "modified": 1797292592
 }

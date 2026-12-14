@@ -282,14 +282,13 @@ class Theme
 	public function enqueueStyles()
 	{
 		if (!is_admin()) {
-			// Load Google Fonts non-blocking (preload + onload); avoids render-blocking stylesheet.
-			add_action('wp_head', function () {
-				$fonts_url = 'https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;700&display=swap';
-				echo '<link rel="preload" href="' . esc_url($fonts_url) . '" as="style" crossorigin="anonymous" onload="this.onload=null;this.rel=\'stylesheet\'">';
-				echo '<noscript><link href="' . esc_url($fonts_url) . '" rel="stylesheet"></noscript>';
-			}, 1);
+			// Enqueue here (not via add_action('wp_head') inside this callback).
+			// wp_enqueue_scripts itself runs during wp_head, so a nested wp_head
+			// registration often never prints in the same request.
+			$fonts_url = 'https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;700&display=swap';
+			wp_enqueue_style('engage-google-fonts', $fonts_url, [], null);
 
-			wp_enqueue_style('engage_css', mix('css/app.css'), false, null);
+			wp_enqueue_style('engage_css', mix('css/app.css'), ['engage-google-fonts'], null);
 		}
 	}
 
