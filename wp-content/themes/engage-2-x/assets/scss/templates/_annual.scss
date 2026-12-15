@@ -561,7 +561,7 @@ blockquote {
 			}
 		}
 		&_grid {
-			row-gap: 4em;
+			row-gap: 2em;
 			&_pt {
 				padding-top: $spacer;
 				@include media($tablet) {
@@ -2165,6 +2165,47 @@ svg.deco-border-svg {
 	@include media($laptop) {
 		padding: 4em 0;
 	}
+
+	// Continuation sections — ACF Top / Bottom spacing = Hide
+	&.ann__wysiwyg--no-top-spacing {
+		padding-top: 0;
+
+		@include media($phablet) {
+			padding-top: 0;
+		}
+
+		@include media($laptop) {
+			padding-top: 0;
+		}
+
+		&.wrapper--pad-xlg,
+		&.ann__sct.wrapper--pad-xlg {
+			padding-top: 0;
+		}
+	}
+
+	&.ann__wysiwyg--no-bottom-spacing {
+		padding-bottom: 0;
+
+		@include media($phablet) {
+			padding-bottom: 0;
+		}
+
+		@include media($laptop) {
+			padding-bottom: 0;
+		}
+
+		&.wrapper--pad-xlg,
+		&.ann__sct.wrapper--pad-xlg {
+			padding-bottom: 0;
+		}
+
+		// Split-header variants also restore bottom pad on the inner column
+		&.ann__wysiwyg--split-header-full > .ann__width-page,
+		&.ann__wysiwyg--split-header-page > .ann__width-page {
+			padding-bottom: 0;
+		}
+	}
 	.columns {
 		display: flex;
 		flex-direction: column;
@@ -3037,6 +3078,166 @@ svg.deco-border-svg {
 					--split-inline: 2em;
 				}
 			}
+		}
+	}
+}
+
+// Image Grid (highlights) split header
+.ann__sct_grid--split-header {
+	--split-inline: 1.5rem;
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	@include media($tablet) {
+		--split-inline: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	&.ann__sct_grid--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		.ann__sct_grid_inner {
+			padding: 2.5rem var(--split-inline) 3em;
+
+			@include media($laptop) {
+				padding-top: 2.5rem;
+				padding-bottom: 4em;
+			}
+		}
+	}
+
+	&.ann__sct_grid--split-header-page {
+		.ann__sct_grid_inner {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		.ann__sct_grid_inner > .ann__split-header {
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// WYSIWYG split header
+.ann__wysiwyg--split-header {
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	&.ann__wysiwyg--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		> .ann__width-page {
+			padding: 2.5rem 2em 3em;
+
+			@include media($laptop) {
+				padding: 2.5rem 0 4em;
+			}
+		}
+	}
+
+	&.ann__wysiwyg--split-header-page {
+		> .ann__width-page {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		> .ann__width-page > .ann__split-header {
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// Parallax section split header
+.parallax-sct--split-header {
+	&.parallax-sct--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 6;
+			position: relative;
+		}
+
+		.ann__sct_parallax__group {
+			padding-top: 2.5rem;
+		}
+	}
+
+	&.parallax-sct--split-header-page {
+		.ann__sct_parallax__group > .ann__split-header {
+			width: 100%;
+			max-width: none;
+			margin-bottom: 1.5rem;
+			z-index: 6;
+			position: relative;
 		}
 	}
 }

@@ -124,11 +124,19 @@
 						{% set id = main.header_group.header | trim | replace({' ': '-'}) | lower %}
 					{% endif %}
 				{# END logic #}
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
 				{# markup START #}
 				<!-- highlights -->
-				<section class="ann__sct ann__sct_grid wrapper--pad-xlg {% if main.background.background_image_parallax %}ann__sct_parallax{% endif %}" {{background_color}} {% if id %}id="{{ id }}"{% endif %}>
-					<div class="ann__width-full ann__sct">
-						{% if main.header_group.show_title %}
+				<section class="ann__sct ann__sct_grid{% if not is_split_header %} wrapper--pad-xlg{% endif %}{% if main.background.background_image_parallax %} ann__sct_parallax{% endif %}{% if is_split_header %} ann__sct_grid--split-header ann__sct_grid--split-header-{{ split_header_width }}{% endif %}" {{background_color}} {% if id %}id="{{ id }}"{% endif %}>
+					{% if main.header_group.show_title and is_split_full %}
+						{% include "partial/section-header.twig" %}
+					{% endif %}
+					<div class="ann__width-full ann__sct ann__sct_grid_inner">
+						{% if main.header_group.show_title and is_split_header and not is_split_full %}
+							{% include "partial/section-header.twig" %}
+						{% elseif main.header_group.show_title and not is_split_header %}
 							{% include "partial/section-header.twig" %}
 						{% endif %}
 						<div class="ann__grid grid ann__image-grid {% if deco_border %} ann_grid_deco_border{% endif %} {{columns}} {{gap}}">
@@ -167,6 +175,9 @@
 								</div>
 							{% endfor %}
 						</div>
+						{% if main.show_bottom_circuit %}
+							{% include "partial/ann-bottom-circuit.twig" %}
+						{% endif %}
 					</div>
 					{% if main.background.background_image %}
 						<div id="parallax-layer-{{ loop.index }}" class="ann__sct_parallax__layer--back" style="background-image:url({{ get_image(main.background.background_image).src }});"></div>
@@ -414,9 +425,17 @@
 				{% if main.header_group.header %}
 					{% set id = main.header_group.header | trim | replace({' ': '-'}) | lower %}
 				{% endif %}
-				<section class="ann__sct ann__sct_parallax parallax-sct" {% if main.header_group.header %}id="{{ id }}"{% endif %}>
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
+				<section class="ann__sct ann__sct_parallax parallax-sct{% if is_split_header %} parallax-sct--split-header parallax-sct--split-header-{{ split_header_width }}{% endif %}" {% if main.header_group.header %}id="{{ id }}"{% endif %}>
+					{% if main.header_group.show_title and is_split_full %}
+						{% include "partial/section-header.twig" %}
+					{% endif %}
 					<div class="ann__sct_parallax__group">
-						{% if main.header_group.show_title %}
+						{% if main.header_group.show_title and is_split_header and not is_split_full %}
+							{% include "partial/section-header.twig" with {'width': 'full'} %}
+						{% elseif main.header_group.show_title and not is_split_header %}
 							{% include "partial/section-header.twig" with {'width': 'full'} %}
 						{% endif %}
 						<div class="ann__sct_parallax__container">
@@ -428,6 +447,9 @@
 								{% if main.parallax_bar %}
 									<hr class="ann__sct_parallax-bar item-parallax-bar-scale" style="background-color:{{ main.parallax_bar }}">
 								{% endif %}
+							{% endif %}
+							{% if main.show_bottom_circuit %}
+								{% include "partial/ann-bottom-circuit.twig" %}
 							{% endif %}
 						</div>
 						<div id="parallax-layer-{{ loop.index }}" class="ann__sct_parallax__layer--back" style="{% if main.parallax_image %}background-image:url({{ get_image(main.parallax_image).src }});{% endif %}"></div>
@@ -819,11 +841,22 @@
 				{% if main.header_group.header %}
 					{% set id = main.header_group.header | trim | replace({' ': '-'}) | lower %}
 				{% endif %}
-				<section class="ann__wysiwyg ann__sct wrapper--pad-xlg ann__sct_parallax {% if main.background.background_image %}ann__wysiwyg_bk-img{% endif %}" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %} {% if main.header_group.header %}id="{{ id }}"{% endif %}>
-					{% if main.header_group.show_title %}
-						{% include "partial/section-header.twig" with {'width': 'page'} %}
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
+				{# Default true when field unset (older rows); Hide = flush to adjacent section #}
+				{% set show_top_spacing = main.show_top_spacing is null or main.show_top_spacing %}
+				{% set show_bottom_spacing = main.show_bottom_spacing is null or main.show_bottom_spacing %}
+				<section class="ann__wysiwyg ann__sct{% if not is_split_header %} wrapper--pad-xlg{% endif %} ann__sct_parallax{% if main.background.background_image %} ann__wysiwyg_bk-img{% endif %}{% if is_split_header %} ann__wysiwyg--split-header ann__wysiwyg--split-header-{{ split_header_width }}{% endif %}{% if not show_top_spacing %} ann__wysiwyg--no-top-spacing{% endif %}{% if not show_bottom_spacing %} ann__wysiwyg--no-bottom-spacing{% endif %}" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %} {% if main.header_group.header %}id="{{ id }}"{% endif %}>
+					{% if main.header_group.show_title and is_split_full %}
+						{% include "partial/section-header.twig" %}
 					{% endif %}
 					<div class="ann__width-page">
+						{% if main.header_group.show_title and is_split_header and not is_split_full %}
+							{% include "partial/section-header.twig" %}
+						{% elseif main.header_group.show_title and not is_split_header %}
+							{% include "partial/section-header.twig" with {'width': 'page'} %}
+						{% endif %}
 						<div {% if main.grid_columns > 1 %}class="columns"{% endif %}>
 							{% if main.column_1 %}
 								<div class="column {% if main.grid_columns > 1 %}column-{{ main.grid_columns }}{% endif %} item-animate">
@@ -869,6 +902,9 @@
 							<div class="column item-animate">
 								{{ main.more_content|raw }}
 							</div>
+						{% endif %}
+						{% if main.show_bottom_circuit %}
+							{% include "partial/ann-bottom-circuit.twig" %}
 						{% endif %}
 					</div>
 					{% if main.background.background_image %}
@@ -975,7 +1011,7 @@
 									{{ main.body_content|raw }}
 								</div>
 							{% endif %}
-							{% if is_split_header and main.show_bottom_circuit %}
+							{% if main.show_bottom_circuit %}
 								{% include "partial/ann-bottom-circuit.twig" %}
 							{% endif %}
 						</div>
@@ -1042,7 +1078,7 @@
 									{% endif %}
 								</div>
 							{% endfor %}
-							{% if is_split_header and main.show_bottom_circuit %}
+							{% if main.show_bottom_circuit %}
 								{% include "partial/ann-bottom-circuit.twig" %}
 							{% endif %}
 						</div>
