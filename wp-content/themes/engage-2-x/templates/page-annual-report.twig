@@ -1022,7 +1022,8 @@
 						{# Full-bleed ss4 header — outside padded container #}
 						{% include "partial/section-header.twig" %}
 					{% endif %}
-					<div class="ann__research-initiatives_container ann__width-page">
+					{% set ri_full_vh = main.full_viewport_height is not same as(false) and main.full_viewport_height != 0 %}
+					<div class="ann__research-initiatives_container ann__width-page{% if ri_full_vh %} ann__research-initiatives_container--full-vh{% endif %}">
 						{% if main.header_group.show_title and is_split_header and not is_split_full %}
 							{# Page-width ss4 header — inside content column #}
 							{% include "partial/section-header.twig" %}
