@@ -277,9 +277,9 @@ const nf_add_reCaptcha_aria = () => {
 	// Callback function to execute when mutations are observed
 	const nf_act_on_inserted_node = (mutationList, observer) => {
 		for (const mutation of mutationList) {
-			if (mutation.type === 'childList' && mutation.target.className === "g-recaptcha") {
-				let nf_recaptchaTextarea = document.getElementById("g-recaptcha-response");
-				if(typeof nf_recaptchaTextarea !== "undefined" ){
+			if (mutation.type === 'childList' && mutation.target.classList && mutation.target.classList.contains("g-recaptcha")) {
+				let nf_recaptchaTextarea = mutation.target.querySelector('textarea[name="g-recaptcha-response"]');
+				if (nf_recaptchaTextarea) {
 					nf_recaptchaTextarea.setAttribute("aria-hidden", "true");
 					nf_recaptchaTextarea.setAttribute("aria-label", "Silent reCaptcha security check");
 					nf_recaptchaTextarea.setAttribute("aria-readonly", "true");

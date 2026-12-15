@@ -253,7 +253,8 @@ class NF_Admin_Menus_ImportExport extends NF_Abstracts_Submenu
 	     * we're gonna create a new array so that we can select a form in the
 	     * export drop down based on a url parameter
 	     **/
-    	$formObjs = Ninja_Forms()->form()->get_forms();
+    	// The export dropdown lists form ids and titles only (issue #7485).
+    	$formObjs = Ninja_Forms()->form()->get_form_list();
     	$forms = array();
     	foreach( $formObjs as $form ) {
     		$selected = '';

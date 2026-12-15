@@ -24,7 +24,7 @@ class NF_Database_Migrations_Chunks extends NF_Abstracts_Migration
             `id` int NOT NULL AUTO_INCREMENT,
             `name` varchar(200),
             `value` longtext,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );

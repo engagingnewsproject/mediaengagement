@@ -60,6 +60,9 @@ class NF_MergeTags_Calcs extends NF_Abstracts_MergeTags
     {
         $callback = ( is_numeric( $key ) ) ? 'calc_' . $key : $key;
 
+        // number_format() needs a whole number of places on PHP 8 (#8157).
+        $round = self::get_decimal_places( $round );
+
         // Retain display separators without changing stored numeric values.
         $format = array( 'decimal' => $dec, 'thousands' => $sep );
         $this->calc_formats[ $callback ] = $format;
@@ -95,6 +98,34 @@ class NF_MergeTags_Calcs extends NF_Abstracts_MergeTags
         );
     }
     
+    /**
+     * Read a calculation's Decimal Places setting as a whole number of places.
+     *
+     * Surrounding whitespace (including non-breaking spaces) is ignored. If what remains
+     * is only the digits 0-9, that whole number is used; anything else (empty, text,
+     * signs, decimals, exponents, hex) means the setting is not set and the default is
+     * used. PHP 8's number_format() throws a TypeError for a non-numeric string, so every
+     * caller must pass the setting through here first. See issue #8157.
+     *
+     * @param mixed $dec     The stored Decimal Places setting.
+     * @param int   $default Places to use when the setting is not a whole number.
+     * @return int
+     */
+    public static function get_decimal_places( $dec, $default = 2 )
+    {
+        if ( ! is_string( $dec ) && ! is_int( $dec ) && ! is_float( $dec ) ) {
+            return $default;
+        }
+
+        $dec = preg_replace( '/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string) $dec );
+
+        if ( ! is_string( $dec ) || ! preg_match( '/^[0-9]+$/', $dec ) ) {
+            return $default;
+        }
+
+        return (int) $dec;
+    }
+
     /**
      * Order calculations so each one is evaluated after the calculations it uses.
      *

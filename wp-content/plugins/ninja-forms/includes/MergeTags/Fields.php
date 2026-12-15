@@ -279,12 +279,19 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
 
         $value = apply_filters('ninja_forms_merge_tag_value_' . $field['type'], $field_value, $field);
 
+        // A fieldset's merge tag value is a table already built from the
+        // submission, which a string escape would either leave live or break
+        // entirely, so its safe value is built from inert child values (#8395).
+        $safe_value = $isRepeater
+            ? apply_filters('ninja_forms_merge_tag_value_' . $field['type'], $this->generateSafeFieldsetTable($field), $field)
+            : null;
+
         $safe = apply_filters(
             'ninja_forms_get_html_safe_fields',
             array('html')
         );
         $sanitize = (!in_array($field['type'], $safe));
-        $this->add($callback, $field['id'], '{field:' . $field['id'] . '}', $value, false, $sanitize);
+        $this->add($callback, $field['id'], '{field:' . $field['id'] . '}', $value, false, $sanitize, $safe_value);
 
         if (isset($field['key'])) {
             $field_key =  $field['key'];
@@ -295,7 +302,7 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
 
             // Add Field Key Callback
             $callback = 'field_' . $field_key;
-            $this->add($callback, $field_key, '{field:' . $field_key . '}', $value, $calc_value, $sanitize);
+            $this->add($callback, $field_key, '{field:' . $field_key . '}', $value, $calc_value, $sanitize, $safe_value);
 
             // Add Field by Key for All Fields
             $this->merge_tags['all_fields_by_key']['fields'][$field_key] = $field;
@@ -391,7 +398,23 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
         $tableCallback = 'field_' . $field_key.'_'.$tableBase;
         $tableTag = '{field:' . $field_key .':'.$tableBase. '}';
         $tableValue = '<table>' . $this->generateFieldsetTableRows($field) . '</table>';
-        $this->add($tableCallback, $field_key, $tableTag, $tableValue, false, $sanitize);
+        $this->add($tableCallback, $field_key, $tableTag, $tableValue, false, $sanitize, $this->generateSafeFieldsetTable($field));
+    }
+
+    /**
+     * Generate the fieldset table with every submitted child value made inert
+     *
+     * HTML children still render as markup: generateFieldsetTableRows() prints
+     * their builder-saved content, never a submitted value (#8395).
+     *
+     * @param array $field Array of field information
+     * @return string
+     */
+    protected function generateSafeFieldsetTable($field)
+    {
+        $field['value'] = $this->makeFieldsetValuesInert($field['value']);
+
+        return '<table>' . $this->generateFieldsetTableRows($field) . '</table>';
     }
 
     /**
@@ -448,6 +471,16 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
                     }
                 }
                 
+                // An HTML child is authored content, not input: print what the
+                // form builder saved for it. The submitted value comes from the
+                // browser, so it is neither trusted as markup nor shown (#8395).
+                if ('html' === $submissionValueArray['type']) {
+                    $childSettings = Ninja_Forms()->fieldsetRepeater->getFieldsetFieldSettings($fieldsetFieldId, $fieldSettings);
+                    $submissionValueArray['value'] = isset($childSettings['default']) && is_string($childSettings['default'])
+                        ? $childSettings['default']
+                        : '';
+                }
+
                 // Apply field-type specific filters for proper display (e.g., signature fields)
                 $fieldValue = $submissionValueArray['value'];
                 if ( isset( $submissionValueArray['type'] ) ) {
@@ -558,8 +591,10 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
      * @param $value
      * @param bool $calc_value
      * @param bool $sanitize
+     * @param string|null $safe_value Pre-built safe value, used instead of
+     * escaping $value when the value is markup assembled from inert parts
      */
-    public function add($callback, $id, $tag, $value, $calc_value = false, $sanitize = true)
+    public function add($callback, $id, $tag, $value, $calc_value = false, $sanitize = true, $safe_value = null)
     {
         $this->merge_tags[$callback] = array(
             'id'          => $id,
@@ -571,7 +606,9 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
        
         if ($sanitize) {
             // $id is field admin key
-            $this->merge_tags[$callback]['safe_value'] = $this->stripTagsMaybeFieldset($id,$value);
+            $this->merge_tags[$callback]['safe_value'] = null !== $safe_value
+                ? $safe_value
+                : $this->stripTagsMaybeFieldset($id,$value);
         }
     }
 
@@ -655,30 +692,7 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
         $type = $this->determineFieldType($id);
 
         if('repeater'===$type) {
-            // Iterate each repeater value
-            $outgoing = $incoming;
-            if(is_array($incoming)){ 
-                foreach($incoming as $fieldsetFieldId=>$fieldsetFieldSubmissionValue ){
-                    // ensure key 'value' is set
-                    if(is_array($fieldsetFieldSubmissionValue)&& isset($fieldsetFieldSubmissionValue['value'])){
-                        
-                        // If value is array (e.g. listcheckbox), then strip each
-                        // individual value
-                        if(is_array($fieldsetFieldSubmissionValue['value'])){
-                            // If value is not array, strip tag       
-                            $outgoing[$fieldsetFieldId]['value']=array_map(array($this, 'makeValueInert'),$fieldsetFieldSubmissionValue['value']);                    
-                        }else{
-                            // If value is not array, strip shortcode
-
-                            $outgoing[$fieldsetFieldId]['value']=$this->makeValueInert($fieldsetFieldSubmissionValue['value']);
-                        }
-                    }else{
-                        // fallback strip tag (all repeater values should be
-                        // array so this should not fire)                  
-                        $outgoing[$fieldsetFieldId]['value']=$this->makeValueInert($incoming[$fieldsetFieldId]['value']);
-                    }
-                }
-            }
+            $outgoing = $this->makeFieldsetValuesInert($incoming);
         }else{
             // Strip tags for non-repeater values
             if(is_array($incoming)){
@@ -686,6 +700,42 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
             }else{
 
                 $outgoing = $this->makeValueInert($incoming);
+            }
+        }
+
+        return $outgoing;
+    }
+
+    /**
+     * Render every submitted child value of a fieldset as literal, inert text
+     *
+     * @param mixed $incoming Submission value of a Repeatable Fieldset
+     * @return mixed
+     */
+    protected function makeFieldsetValuesInert($incoming)
+    {
+        $outgoing = $incoming;
+
+        if (!is_array($incoming)) {
+            return $outgoing;
+        }
+
+        // Iterate each repeater value
+        foreach($incoming as $fieldsetFieldId=>$fieldsetFieldSubmissionValue ){
+            // ensure key 'value' is set
+            if(is_array($fieldsetFieldSubmissionValue)&& isset($fieldsetFieldSubmissionValue['value'])){
+
+                // If value is array (e.g. listcheckbox), then make each
+                // individual value inert
+                if(is_array($fieldsetFieldSubmissionValue['value'])){
+                    $outgoing[$fieldsetFieldId]['value']=array_map(array($this, 'makeValueInert'),$fieldsetFieldSubmissionValue['value']);
+                }else{
+                    $outgoing[$fieldsetFieldId]['value']=$this->makeValueInert($fieldsetFieldSubmissionValue['value']);
+                }
+            }else{
+                // fallback (all repeater values should be array so this
+                // should not fire)
+                $outgoing[$fieldsetFieldId]['value']=$this->makeValueInert($incoming[$fieldsetFieldId]['value']);
             }
         }
 
@@ -766,7 +816,7 @@ class NF_MergeTags_Fields extends NF_Abstracts_MergeTags
 
         // Filterable Sorting for Add-ons (ie Layout and Multi-Part ).
         if (has_filter('ninja_forms_get_fields_sorted')) {
-            $fields_by_key = $this->merge_tags['all_fields_by_key']['fields'];
+            $fields_by_key = isset( $this->merge_tags['all_fields_by_key']['fields'] ) ? $this->merge_tags['all_fields_by_key']['fields'] : array();
             $sorted = apply_filters('ninja_forms_get_fields_sorted', array(), $fields, $fields_by_key, $this->form_id);
         }
 

@@ -23,8 +23,20 @@ jQuery( document ).ready( function( $ ) {
 	$( document ).on( 'click', '#nf-import-form-submit', function( e ) {
 		// Make sure that our file field isn't empty.
 		if ( '' == importFormFile.name ) return false;
-		//Get status of trusted source checkbox
-		importFormFile.extraChecksOff = document.querySelector('#nf_import_form_turn_off_extra_checks').checked;
+		/*
+		 * Get status of trusted source checkbox.
+		 *
+		 * The checkbox is only rendered for users WordPress trusts with raw
+		 * HTML, so it is absent for a multisite site administrator who is not a
+		 * super admin, and for everyone on a site that defines
+		 * DISALLOW_UNFILTERED_HTML. A missing checkbox means unchecked: those
+		 * users may not skip the extra checks, and ImportForm::startup()
+		 * sanitizes their import regardless of what is sent. Reading .checked
+		 * off a null element threw instead, which stopped the import before it
+		 * started (#8419).
+		 */
+		var trustedSourceCheckbox = document.querySelector( '#nf_import_form_turn_off_extra_checks' );
+		importFormFile.extraChecksOff = trustedSourceCheckbox ? trustedSourceCheckbox.checked : false;
 
 		// Settings object for our batch processor
 		var settings = {

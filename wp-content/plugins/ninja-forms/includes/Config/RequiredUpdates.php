@@ -2,6 +2,12 @@
 
 return apply_filters( 'ninja_forms_required_updates', array(
 
+    'FixFormCreatedAtTimestamp' => array(
+        'class_name' => 'NF_Updates_FixFormCreatedAtTimestamp',
+        'requires' => array(),
+        'nicename' => esc_html__( 'Preserve Form Creation Dates', 'ninja-forms' ),
+    ),
+
     'CacheCollateActions' => array(
         'class_name' => 'NF_Updates_CacheCollateActions',
         'requires' => array( 'CacheCollateForms' ),

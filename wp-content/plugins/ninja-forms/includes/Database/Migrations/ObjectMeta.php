@@ -31,7 +31,8 @@ class NF_Database_Migrations_ObjectMeta extends NF_Abstracts_Migration
             `value` longtext,
             `meta_key` longtext,
             `meta_value` longtext,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`),
+            KEY `parent_id` (`parent_id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );

@@ -5,6 +5,13 @@
  * - Removed `\` for php5.2 support (does not support namespaces).
  * - Renamed with prefix to avoid naming collisions.
  * - Updated references to the EOS Stack class to reflect name changes.
+ * - Fixed the NF_ESO_Parser typo that made empty calculations block submission.
+ * - Implied '*' after a closing ')' or ']' e.g. '(2)(3)', '(2)3' (#6865).
+ * - Blank and unfinished equations throw instead of reusing the previous
+ *   equation or emitting PHP warnings (#6865).
+ * - A leading or unary '+' (e.g. '+5', '3++4', '(+5)') is skipped rather than
+ *   treated as an unfinished equation (#6865).
+ * Ninja Forms owns this copy; see PROVENANCE.md in this folder.
  */
 
 /**
@@ -147,7 +154,7 @@ class NF_EOS_Parser {
      * @return Bool true if passes - throws an exception if not.
      */
     private function checkInfix($infix) {
-        if(trim($infix) == "") {
+        if(trim((string) $infix) == "") {
             throw new Exception("No Equation given", NF_EOS_Parser::E_NO_EQ);
         }
         //Make sure we have the same number of '(' as we do ')'
@@ -200,6 +207,9 @@ class NF_EOS_Parser {
 
             // if the character is numerical
             if(preg_match('/[0-9.]/i', $chr)) {
+                // if the previous character closed a set e.g. '(2)3', place an assumed '*'
+                if(in_array($lChar, $this->SEP['close']))
+                    $this->pushImpliedMultiply($ops, $pf, $pfIndex);
                 // if the previous character was not a '-' or a number
                 if((!preg_match('/[0-9.]/i', $lChar) && ($lChar != "")) && (isset($pf[$pfIndex]) && ($pf[$pfIndex]!="-")))
                     $pfIndex++;	// increase the index so as not to overlap anything
@@ -216,6 +226,9 @@ class NF_EOS_Parser {
                 // if the last character was a number, place an assumed '*' on the stack
                 if(preg_match('/[0-9.]/i', $lChar))
                     $ops->push('*');
+                // if the last character closed a set e.g. '(2)(3)', place an assumed '*'
+                elseif(in_array($lChar, $this->SEP['close']))
+                    $this->pushImpliedMultiply($ops, $pf, $pfIndex);
 
                 $ops->push($chr);
             }
@@ -251,6 +264,12 @@ class NF_EOS_Parser {
             }
             // if a '+' or '-'
             elseif(in_array($chr, $this->ST2)) {
+                // a '+' at the start, after '(' or after an operator only signs what follows
+                // e.g. '+5', '3++4', '(+5)', the shape a blank field leaves: it changes nothing
+                if($chr == "+" && (in_array($lChar, array_merge(array('^'), $this->ST1, $this->ST2, $this->SEP['open'])) || $lChar == "")) {
+                    $lChar = $chr;
+                    continue;
+                }
                 // if it is a '-' and the character before it was an operator or nothingness (e.g. it negates a number)
                 if((in_array($lChar, array_merge($this->ST1, $this->ST2, $this->ST, $this->SEP['open'])) || $lChar=="") && $chr=="-") {
                     // increase the index because there is no reason that it shouldn't..
@@ -283,6 +302,22 @@ class NF_EOS_Parser {
     } //end function in2post
 
     /**
+     * Push an implied '*' (e.g. between ')' and '(' in '(2)(3)') with the
+     * same precedence handling as a written '*'.
+     *
+     * @param NF_EOS_Stack $ops Operator stack
+     * @param Array $pf RPN array being built
+     * @param Int $pfIndex Current RPN array index
+     */
+    private function pushImpliedMultiply($ops, &$pf, &$pfIndex) {
+        while(in_array($ops->peek(), $this->ST1) || in_array($ops->peek(), $this->ST))
+            $pf[++$pfIndex] = $ops->pop();
+
+        $ops->push('*');
+        $pfIndex++;
+    }
+
+    /**
      * Solve Postfix (RPN)
      *
      * This function will solve a RPN array. Default action is to solve
@@ -311,6 +346,10 @@ class NF_EOS_Parser {
             }
             // ...Otherwise perform the operator on the last two numbers
             else {
+                // an operator without enough numbers means an unfinished equation e.g. '1+'
+                if($hold < (($pf[$i] == '!') ? 1 : 2)) {
+                    throw new Exception("Incomplete equation: '{$this->inFix}'", NF_EOS_Parser::E_NO_EQ);
+                }
                 switch ($pf[$i]) {
                     case '+':
                         $temp[$hold-2] = $temp[$hold-2] + $temp[$hold-1];
@@ -345,6 +384,10 @@ class NF_EOS_Parser {
                 $hold = $hold-1;
             }
         }
+        // nothing left to return, or a stray sign e.g. '-', means an unfinished equation
+        if($hold < 1 || !is_numeric($temp[$hold-1])) {
+            throw new Exception("Incomplete equation: '{$this->inFix}'", NF_EOS_Parser::E_NO_EQ);
+        }
         // return the last number in the array
         return $temp[$hold-1];
 
@@ -372,7 +415,9 @@ class NF_EOS_Parser {
      * @return Float Solved equation
      */
     function solveIF($infix, $vArray = null) {
-        $infix = ($infix != "") ? $infix : $this->inFix;
+        // only fall back to the constructor equation when none is passed; a blank
+        // equation must never reuse a previous one
+        $infix = (isset($infix)) ? $infix : $this->inFix;
         //Check to make sure a 'valid' expression
         $this->checkInfix($infix);
 

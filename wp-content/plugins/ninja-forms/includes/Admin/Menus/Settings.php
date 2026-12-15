@@ -143,7 +143,8 @@ final class NF_Admin_Menus_Settings extends NF_Abstracts_Submenu
             );
         }
 
-	    $forms = Ninja_Forms()->form()->get_forms();
+	    // Only form ids and titles are listed here (issue #7485).
+	    $forms = Ninja_Forms()->form()->get_form_list();
 	    $form_options = array();
 	    foreach( $forms as $form ){
 		    $form_options[] = array( 'id' => $form->get_id(),

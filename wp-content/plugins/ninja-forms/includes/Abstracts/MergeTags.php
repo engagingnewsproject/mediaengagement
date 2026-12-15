@@ -49,6 +49,21 @@ abstract class NF_Abstracts_MergeTags
     protected $neutralize_substituted_shortcodes = FALSE;
 
     /**
+     * Is the current replacement going into content that is rendered as
+     * markup (an HTML field, a Rich Text default, a Description)?
+     *
+     * Static, because every group's callback runs on the same content in
+     * turn. The content around a tag is authored by the form builder and is
+     * left alone. A substituted value can come from someone with less trust,
+     * such as the author of the post a form is shown on, so it is filtered.
+     *
+     * @since 3.16.3
+     *
+     * @var boolean
+     */
+    protected static $kses_substituted_values = FALSE;
+
+    /**
      * Stand-ins for the braces of a substituted value while the merge tag
      * groups run, so a value one group substitutes is never read as a merge
      * tag by a group that runs after it. Private-use code points, so they
@@ -75,7 +90,7 @@ abstract class NF_Abstracts_MergeTags
     {
         add_filter( 'kbj_test', array( $this, 'replace' ) );
 
-        add_filter( 'ninja_forms_render_default_value', array( $this, 'replace_default_value' ) );
+        add_filter( 'ninja_forms_render_default_value', array( $this, 'replace_default_value' ), 10, 3 );
 
         add_filter( 'ninja_forms_run_action_settings',  array( $this, 'action_replace' ) );
         add_filter( 'ninja_forms_run_action_settings_preview',  array( $this, 'action_replace' ) );
@@ -120,20 +135,35 @@ abstract class NF_Abstracts_MergeTags
     /**
      * Merge Tag replacement on an action
      *
+     * @since 3.16.3 Every field tag in a payment total resolves through its
+     *               :calc value, whatever the total type and whether or not
+     *               objectType was stored, including strings inside an
+     *               array-shaped total (#8446).
+     *
      * @param mixed $subject
      * @return string|array
      */
     public function action_replace( $subject ) {
-        if( is_array($subject) && isset($subject['objectType']) && 'Action' == $subject['objectType'] ) {
-            // Make sure that payment totals use calc values.
-            if( isset($subject['payment_total'])
-                && isset($subject['payment_total_type'])
-                && $subject['payment_total_type'] == 'field'
-                && ! is_numeric($subject['payment_total'])
-                && ! strpos($subject['payment_total'], ':calc}') )
-            {
-                $subject['payment_total'] = substr_replace($subject['payment_total'], ':calc', -1, 0);
-            }
+        // Payment totals resolve field tags through the server-checked :calc
+        // value (a hidden field's saved default or rule value, a list option's
+        // calc number), never the submitted value. Applied to every action
+        // that carries a total: objectType is builder-only and absent from
+        // some stored actions, and a tag typed into a Fixed Amount total
+        // must not fall back to the submitted value. Tags that already have
+        // a suffix (:calc, :label) are left alone, so each merge tag group
+        // can run this again. Id-form tags have no :calc variant, so they stay
+        // unresolved, the total is not a number, and the gateway fails closed,
+        // as calculations treat them. A total stored as an array has each
+        // string in it rewritten, because replace() resolves tags nested in
+        // arrays too. Non-string values are left as they are.
+        if ( is_array( $subject ) && isset( $subject['payment_total'] ) ) {
+            $total = array( $subject['payment_total'] );
+            array_walk_recursive( $total, static function ( &$value ) {
+                if ( is_string( $value ) ) {
+                    $value = preg_replace( '/\{field:([^{}:]+)\}/', '{field:$1:calc}', $value );
+                }
+            } );
+            $subject['payment_total'] = $total[0];
         }
 
         // Email and Success Message use the escaped safe_value for field merge
@@ -169,18 +199,77 @@ abstract class NF_Abstracts_MergeTags
      * values substituted into them are made unable to form a shortcode. The
      * default value's own text is left untouched.
      *
-     * @param mixed $subject
+     * Where the default is rendered as markup, substituted values are also
+     * filtered for HTML. See is_html_default_context().
+     *
+     * @param mixed  $subject
+     * @param string $field_type The field's type, as passed by
+     *                           ninja_forms_render_default_value.
+     * @param mixed  $settings   The field's settings.
      * @return string|array
      */
-    public function replace_default_value( $subject )
+    public function replace_default_value( $subject, $field_type = '', $settings = array() )
     {
         $previous_neutralize = $this->neutralize_substituted_shortcodes;
         $this->neutralize_substituted_shortcodes = true;
+
+        $previous_kses = self::$kses_substituted_values;
+        self::$kses_substituted_values = $previous_kses
+            || self::is_html_default_context( $field_type, $settings );
 
         try {
             return $this->replace( $subject );
         } finally {
             $this->neutralize_substituted_shortcodes = $previous_neutralize;
+            self::$kses_substituted_values = $previous_kses;
+        }
+    }
+
+    /**
+     * Is a field's default value rendered as markup?
+     *
+     * An HTML field prints its value unescaped, and a Rich Text Paragraph
+     * loads its value into the editor as HTML. Every other field type's
+     * template escapes its value, so filtering there would double-encode it.
+     *
+     * @since 3.16.3
+     *
+     * @param mixed $field_type
+     * @param mixed $settings
+     * @return bool
+     */
+    public static function is_html_default_context( $field_type, $settings = array() )
+    {
+        if ( 'html' === $field_type ) {
+            return true;
+        }
+
+        return 'textarea' === $field_type
+            && is_array( $settings )
+            && ! empty( $settings['textarea_rte'] );
+    }
+
+    /**
+     * Resolve merge tags in content that is rendered as markup.
+     *
+     * Runs the ninja_forms_merge_tags filter with substituted values filtered
+     * for HTML. The content's own text is left untouched. Other callers of the
+     * filter, such as file names or calculations, are not affected.
+     *
+     * @since 3.16.3
+     *
+     * @param mixed $subject
+     * @return mixed
+     */
+    public static function replace_in_html( $subject )
+    {
+        $previous_kses = self::$kses_substituted_values;
+        self::$kses_substituted_values = true;
+
+        try {
+            return apply_filters( 'ninja_forms_merge_tags', $subject );
+        } finally {
+            self::$kses_substituted_values = $previous_kses;
         }
     }
 
@@ -347,16 +436,21 @@ abstract class NF_Abstracts_MergeTags
     }
 
     /**
-     * Prepare a value for substitution into the subject: neutralise shortcode
-     * brackets where the content is run through do_shortcode(), and always
-     * stand in for its braces so a later group cannot expand merge tags
-     * within it (restore_substituted_braces() puts them back).
+     * Prepare a value for substitution into the subject: filter it for HTML
+     * where the content is rendered as markup, neutralise shortcode brackets
+     * where the content is run through do_shortcode(), and always stand in
+     * for its braces so a later group cannot expand merge tags within it
+     * (restore_substituted_braces() puts them back).
      *
      * @param mixed $value
      * @return mixed
      */
     protected function prepareSubstitutedValue( $value )
     {
+        if ( self::$kses_substituted_values && is_string( $value ) ) {
+            $value = wp_kses_post( $value );
+        }
+
         $value = $this->maybeNeutralizeSubstitutedShortcodes( $value );
 
         if ( ! is_string( $value ) ) {

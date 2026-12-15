@@ -68,7 +68,9 @@ class NF_Handlers_FieldsetRepeater
 
         $labels = array();
 
-        foreach ($fieldSettings['fields'] as $field) {
+        // Keyed by the fieldset's current id, the same key a submission uses,
+        // even when a child was stored under another parent's id. #8396
+        foreach ($this->normalizeFieldsetFieldIds($fieldId, $fieldSettings['fields']) as $field) {
             $id = $field['id'];
 
             if ($useAdminLabels && '' !== $field['admin_label']) {
@@ -81,6 +83,47 @@ class NF_Handlers_FieldsetRepeater
         }
 
         return $labels;
+    }
+
+    /**
+     * Returns the fieldset's child field definitions with each child's id
+     * expressed under the fieldset's current id
+     *
+     * The builder stores a child as {fieldsetId}.{n}, but importing a form
+     * gives the fieldset a new id while its children keep their stored ids, so
+     * a fieldset that is now field 20 can hold children stored as 101.1 and
+     * 149.103. The live form renumbers them to 20.1 and 20.103 before
+     * submitting, so a submission is always keyed by the current fieldset id.
+     * Readers that pair a child definition with its submitted answers use this
+     * copy so both sides carry the same id. Nothing is written back; the stored
+     * form is unchanged. Children whose id carries no parent are left as-is.
+     *
+     * @see https://github.com/Saturday-Drive/ninja-forms/issues/8396
+     *
+     * @param string|int $fieldId ID of the Fieldset Repeater field
+     * @param array $fieldsetFields The fieldset's 'fields' setting
+     * @return array
+     */
+    public function normalizeFieldsetFieldIds($fieldId, $fieldsetFields)
+    {
+        if ('' === (string) $fieldId || !is_array($fieldsetFields)) {
+            return $fieldsetFields;
+        }
+
+        foreach ($fieldsetFields as $index => $field) {
+            if (!is_array($field) || !isset($field['id'])) {
+                continue;
+            }
+
+            if (!$this->isRepeaterFieldByFieldReference((string) $field['id'])) {
+                continue;
+            }
+
+            $fieldsetFields[$index]['id'] = $fieldId . $this->fieldsetDelimiter
+                . $this->reduceToFieldsetFieldId($field['id']);
+        }
+
+        return $fieldsetFields;
     }
 
     /**
@@ -402,6 +445,14 @@ class NF_Handlers_FieldsetRepeater
             $indexLookup = array_flip($idLookup);
 
             $return = $fieldSettings['fields'][$indexLookup[$fieldsetFieldId]]['type'];
+        } else {
+            // A child stored under another parent's id is matched by its own
+            // number within the fieldset. #8396
+            $childSettings = $this->getFieldsetFieldSettings($fieldsetFieldId, $fieldSettings);
+
+            if (isset($childSettings['type'])) {
+                $return = $childSettings['type'];
+            }
         }
 
         return $return;
@@ -503,14 +554,6 @@ class NF_Handlers_FieldsetRepeater
         // $completeFieldsetID is in format {fieldsetRepeaterFieldId}{fieldsetDelimiter}{fieldsetFieldId}{submissionIndexDelimiter}{submissionIndex}
         foreach ($fieldSubmissionValue as $completeFieldsetId => $incomingValueArray) {
 
-            //Extract value from upload field
-            if(isset($incomingValueArray["files"])){
-                $field_files_names = [];
-                foreach($incomingValueArray["files"] as $file_data){
-                    $field_files_names[] = '<a href="' .  $file_data["data"]["file_url"] . '" title="' . $file_data["data"]["upload_id"] . '">' . $file_data["name"] . '</a>';
-                }
-                $incomingValueArray['value'] = implode(" , ", $field_files_names);
-            }
             // value is expected to be keyed inside incoming value array
             if (isset($incomingValueArray['value'])) {
                 $value = $incomingValueArray['value'];
@@ -540,16 +583,23 @@ class NF_Handlers_FieldsetRepeater
 
             $idKey = $fieldId . $this->fieldsetDelimiter . $fieldsetFieldId;
 
-            if(is_null($fieldsetTypeLookup)){
+            if(is_null($fieldsetTypeLookup) || !isset($fieldsetTypeLookup[$idKey])){
                 $fieldsetFieldType='';
             }else{
                 $fieldsetFieldType = $fieldsetTypeLookup[$idKey];
             }
             
-            if(is_null($fieldsetLabelLookup)){
+            if(is_null($fieldsetLabelLookup) || !isset($fieldsetLabelLookup[$idKey])){
                 $fieldsetFieldLabel='';
             }else{
                 $fieldsetFieldLabel = $fieldsetLabelLookup[$idKey];
+            }
+
+            // Only an upload field is shown as file links, each part escaped.
+            // Without a field id no type is known (the Views block), so the
+            // files are shown the same way.
+            if (('file_upload' === $fieldsetFieldType || '' === $fieldsetFieldType) && isset($incomingValueArray['files']) && is_array($incomingValueArray['files'])) {
+                $value = $this->buildFileLinks($incomingValueArray['files']);
             }
 
             $array = [];
@@ -565,5 +615,30 @@ class NF_Handlers_FieldsetRepeater
         }
 
         return $return;
+    }
+
+    /**
+     * Build the file links shown for an upload field inside a fieldset
+     *
+     * @param array $files Files entries of the upload field's submission value
+     * @return string Links joined by " , "
+     */
+    protected function buildFileLinks(array $files): string
+    {
+        $links = [];
+
+        foreach ($files as $file) {
+            if (!is_array($file)) {
+                continue;
+            }
+
+            $url = isset($file['data']['file_url']) && is_string($file['data']['file_url']) ? $file['data']['file_url'] : '';
+            $uploadId = isset($file['data']['upload_id']) && is_scalar($file['data']['upload_id']) ? (string) $file['data']['upload_id'] : '';
+            $name = isset($file['name']) && is_string($file['name']) ? $file['name'] : '';
+
+            $links[] = '<a href="' . esc_url($url) . '" title="' . esc_attr($uploadId) . '">' . esc_html($name) . '</a>';
+        }
+
+        return implode(' , ', $links);
     }
 }

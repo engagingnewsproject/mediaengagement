@@ -54,5 +54,15 @@ return [
         'use_merge_tags' => true,
         'tooltip' => esc_html__(  'This is the name of the form submission Event as it will appear in GA4.', 'ninja-forms' )
     ],
+    'event_name_description' => [
+        'type'           => 'html',
+		'group'          => 'primary',
+		'label'          => 'This is a message',
+		// Sits directly beneath the Event Name box so the naming rules are read
+		// before a merge tag is chosen for it.
+		'value'          => esc_html__( 'This is the name of the form submission Event as it will appear in GA4. Google only accepts plain A-Z letters, numbers and underscores, beginning with a letter, so anything else is adjusted automatically when you are using GA4. Avoid a merge tag whose value changes with every submission, because each different value becomes a separate Event in GA4.', 'ninja-forms' ),
+		'width'          => 'full',
+        'className'      => 'yellow-background-description top bottom',
+    ],
 
 ];
