@@ -1,19 +1,53 @@
-{% set animate_direction = '' %}
-{% if main.header_group.header_border == 'right' %}
-	{% set animate_direction = 'item-slide-in-fade-in-rev' %}
-{% elseif main.header_group.header_border == 'left' %}
-	{% set animate_direction = 'item-slide-in-fade-in' %}
-{% else %}
-	{% set animate_direction = 'item-animate' %}
-{% endif %}
-
-<div class="ann__header-container {% if width %}ann__width-{{ width }}{% endif %} header-{{ main.header_group.header_position }} header-align-{{ main.header_group.header_align }} {% if main.header_group.header_border != 'none' %}header-border header-border-{{ main.header_group.header_border }}{% endif %} {% if main.header_group.header_position != 'center' and main.header_group.header_deco == 'show' %}header-deco{% endif %}">
-	<div class="ann__header-wrap {% if main.header_group.header_border != 'none' %}item-scale-up{% endif %}" {% if main.header_group.header_border != 'none' and main.header_group.header_border_color %}style="border-color:{{ main.header_group.header_border_color }};"{% endif %}>
-		{% if main.header_group.subheader %}
-			<h3 class="ann__subheader {{ animate_direction }}" {% if main.header_group.subheader_color %} style="color:{{ main.header_group.subheader_color }};" {% endif %}>{{ main.header_group.subheader }}</h3>
+{% if main.header_group.header_style == 'split_bar' %}
+	{% set bar_color = main.header_group.header_bar_color ? main.header_group.header_bar_color : '#343f49' %}
+	{% set circuit_id = main.header_group.header_circuit %}
+	<div class="ann__split-header">
+		<div class="ann__split-header_bar" style="background-color:{{ bar_color }};">
+			<div class="ann__split-header_inner ann__split-header_inner--bar">
+				{% if main.header_group.subheader %}
+					<p class="ann__split-header_top"{% if main.header_group.subheader_color %} style="color:{{ main.header_group.subheader_color }};"{% endif %}>{{ main.header_group.subheader }}</p>
+				{% endif %}
+			</div>
+		</div>
+		{% if circuit_id %}
+			{# Outside overflow:hidden bar so it can straddle the seam #}
+			<div class="ann__split-header_deco-wrap" aria-hidden="true">
+				<img
+					class="ann__split-header_deco"
+					src="{{ get_image(circuit_id).src }}"
+					srcset="{{ get_image(circuit_id).srcset }}"
+					sizes="{{ get_image(circuit_id).img_sizes }}"
+					alt=""
+					loading="eager"
+				/>
+			</div>
 		{% endif %}
 		{% if main.header_group.header %}
-			<h2 class="ann__header {{ animate_direction }}" {% if main.header_group.header_color %} style="color:{{ main.header_group.header_color }};" {% endif %}>{{ main.header_group.header }}</h2>
+			<div class="ann__split-header_lower">
+				<div class="ann__split-header_inner">
+					<h2 class="ann__split-header_bottom"{% if main.header_group.header_color %} style="color:{{ main.header_group.header_color }};"{% endif %}>{{ main.header_group.header }}</h2>
+				</div>
+			</div>
 		{% endif %}
 	</div>
-</div>
+{% else %}
+	{% set animate_direction = '' %}
+	{% if main.header_group.header_border == 'right' %}
+		{% set animate_direction = 'item-slide-in-fade-in-rev' %}
+	{% elseif main.header_group.header_border == 'left' %}
+		{% set animate_direction = 'item-slide-in-fade-in' %}
+	{% else %}
+		{% set animate_direction = 'item-animate' %}
+	{% endif %}
+
+	<div class="ann__header-container {% if width %}ann__width-{{ width }}{% endif %} header-{{ main.header_group.header_position }} header-align-{{ main.header_group.header_align }} {% if main.header_group.header_border != 'none' %}header-border header-border-{{ main.header_group.header_border }}{% endif %} {% if main.header_group.header_position != 'center' and main.header_group.header_deco == 'show' %}header-deco{% endif %}">
+		<div class="ann__header-wrap {% if main.header_group.header_border != 'none' %}item-scale-up{% endif %}" {% if main.header_group.header_border != 'none' and main.header_group.header_border_color %}style="border-color:{{ main.header_group.header_border_color }};"{% endif %}>
+			{% if main.header_group.subheader %}
+				<h3 class="ann__subheader {{ animate_direction }}" {% if main.header_group.subheader_color %} style="color:{{ main.header_group.subheader_color }};" {% endif %}>{{ main.header_group.subheader }}</h3>
+			{% endif %}
+			{% if main.header_group.header %}
+				<h2 class="ann__header {{ animate_direction }}" {% if main.header_group.header_color %} style="color:{{ main.header_group.header_color }};" {% endif %}>{{ main.header_group.header }}</h2>
+			{% endif %}
+		</div>
+	</div>
+{% endif %}

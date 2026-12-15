@@ -938,9 +938,20 @@
 				{% if main.header_group.header %}
 					{% set id = main.header_group.header | trim | replace({' ': '-'}) | lower %}
 				{% endif %}
-				<section class="ann__research-initiatives ann__sct_parallax" {% if main.background_color %}style="background-color: {{ main.background_color }}"{% endif %} {% if id %}id="{{ id }}"{% endif %}>
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
+				<section class="ann__research-initiatives ann__sct_parallax{% if is_split_header %} ann__research-initiatives--split-header ann__research-initiatives--split-header-{{ split_header_width }}{% endif %}" {% if main.background_color %}style="background-color: {{ main.background_color }}"{% endif %} {% if id %}id="{{ id }}"{% endif %}>
+					{% if main.header_group.show_title and is_split_full %}
+						{# Full-bleed ss4 header — outside padded container #}
+						{% include "partial/section-header.twig" %}
+					{% endif %}
 					<div class="ann__research-initiatives_container ann__width-page">
-						{% if main.circle_image or main.header_group.show_title %}
+						{% if main.header_group.show_title and is_split_header and not is_split_full %}
+							{# Page-width ss4 header — inside content column #}
+							{% include "partial/section-header.twig" %}
+						{% endif %}
+						{% if main.circle_image or (main.header_group.show_title and not is_split_header) %}
 							<div class="ann__research-initiatives_container-top">
 								<div class="ann__research-initiatives_container-top-left item-animate">
 									{% if main.circle_image %}
@@ -953,7 +964,7 @@
 										<p class="ann__research-initiatives_container-top-left_text" style="color:{{ main.circle_text_color }}">{{ main.circle_text_content }}</p>
 									{% endif %}
 								</div>
-								{% if main.header_group.show_title %}
+								{% if main.header_group.show_title and not is_split_header %}
 									{% include "partial/section-header.twig" with {'width': 'page'} %}
 								{% endif %}
 							</div>
