@@ -3400,7 +3400,7 @@
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
-                                "width": "100",
+                                "width": "66.666",
                                 "class": "",
                                 "id": ""
                             },
@@ -3410,6 +3410,28 @@
                             "placeholder": "Center for Media Engagement",
                             "prepend": "",
                             "append": ""
+                        },
+                        {
+                            "key": "field_693f0a1b2c006",
+                            "label": "Top bar text color",
+                            "name": "landing_topbar_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Color for the top bar label (Network landing).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "#1a1a1a",
+                            "enable_opacity": 0,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
                         },
                         {
                             "key": "field_66fd677c7aad0",
@@ -3638,6 +3660,129 @@
                             "ui_on_text": "On",
                             "ui_off_text": "Off",
                             "ui": 1
+                        },
+                        {
+                            "key": "field_693f0a1b2c007",
+                            "label": "Network scrim color",
+                            "name": "landing_scrim_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Dark wash over the mesh behind the title and year. Opacity supported.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "rgba(52, 63, 73, 0.95)",
+                            "enable_opacity": 1,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_693f0a1b2c003",
+                            "label": "Year width (desktop)",
+                            "name": "landing_year_width",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "Fraction of the year area width (e.g. 0.96). Desktop only.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 0.95999999999999996,
+                            "min": 0.5,
+                            "max": 1,
+                            "allow_in_bindings": 0,
+                            "placeholder": "0.96",
+                            "step": 0.01,
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_693f0a1b2c004",
+                            "label": "Year height (desktop)",
+                            "name": "landing_year_height",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "Fraction of the year area height (e.g. 0.92). Desktop only.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 0.92000000000000004,
+                            "min": 0.5,
+                            "max": 1,
+                            "allow_in_bindings": 0,
+                            "placeholder": "0.92",
+                            "step": 0.01,
+                            "prepend": "",
+                            "append": ""
+                        },
+                        {
+                            "key": "field_693f0a1b2c005",
+                            "label": "Year max size (desktop)",
+                            "name": "landing_year_max_px",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "Max font size in pixels (e.g. 720). Desktop only.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 720,
+                            "min": 200,
+                            "max": 1200,
+                            "allow_in_bindings": 0,
+                            "placeholder": 720,
+                            "step": 10,
+                            "prepend": "",
+                            "append": "px"
                         },
                         {
                             "key": "field_6942d66f08c23",
@@ -5610,5 +5755,5 @@
     "enable_acf_abilities": true,
     "ai_description": "",
     "allow_ai_access": false,
-    "modified": 1797292592
+    "modified": 1797293400
 }

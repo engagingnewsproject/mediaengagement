@@ -465,7 +465,7 @@
 						{# PDF cover: white top bar, then parallax body with title + stacked year #}
 						{% if main.landing_topbar_text %}
 							<div class="ann__landing_network_topbar">
-								<p class="ann__landing_network_topbar_text">{{ main.landing_topbar_text }}</p>
+								<p class="ann__landing_network_topbar_text"{% if main.landing_topbar_color %} style="color:{{ main.landing_topbar_color }};"{% endif %}>{{ main.landing_topbar_text }}</p>
 							</div>
 						{% endif %}
 						<div class="ann__landing_network_body">
@@ -477,7 +477,7 @@
 									aria-hidden="true"
 								></div>
 							{% endif %}
-							<div class="ann__landing_network_scrim" aria-hidden="true"></div>
+							<div class="ann__landing_network_scrim" aria-hidden="true"{% if main.landing_scrim_color %} style="background-color:{{ main.landing_scrim_color }};"{% endif %}></div>
 							{% if main.landing_header_top or main.landing_header_bottom %}
 								<h1 class="ann__landing_network_title">
 									{% if main.landing_header_top %}{{ main.landing_header_top }}{% endif %}
@@ -525,6 +525,9 @@
 								{# Default on when unset; only explicit off disables #}
 								const mouseParallax = {{ (main.landing_mouse_parallax is same as(false) or main.landing_mouse_parallax == 0) ? 'false' : 'true' }};
 								const mouseStrength = 28;
+								const yearWidthFrac = {{ main.landing_year_width ? main.landing_year_width : 0.96 }};
+								const yearHeightFrac = {{ main.landing_year_height ? main.landing_year_height : 0.92 }};
+								const yearMaxPx = {{ main.landing_year_max_px ? main.landing_year_max_px : 720 }};
 								let mouseX = 0;
 								let mouseY = 0;
 								let targetX = 0;
@@ -541,15 +544,23 @@
 									return w || titleEl.clientWidth;
 								}
 
-								// Size year to title text width, never taller than the wrap
+								// Mobile: ~title width, stacked. Desktop: ACF width/height/max.
 								function fitYear() {
 									if (!yearEl || !yearWrap) return;
 									const rows = Math.max(1, yearEl.querySelectorAll('.ann__landing_network_year_row').length);
-									const maxW = Math.max(40, titleTextWidth() * 0.98);
-									const maxH = Math.max(40, yearWrap.clientHeight * 0.96);
-									// Hard ceiling: N rows at line-height 1
+									const desktop = window.matchMedia('(min-width: 800px)').matches;
+									const stacked = !desktop;
+									const wFrac = Math.min(1, Math.max(0.5, Number(yearWidthFrac) || 0.96));
+									const hFrac = Math.min(1, Math.max(0.5, Number(yearHeightFrac) || 0.92));
+									const maxPx = Math.min(1200, Math.max(200, Number(yearMaxPx) || 720));
+									const maxW = Math.max(
+										40,
+										desktop ? yearWrap.clientWidth * wFrac : titleTextWidth() * 0.98
+									);
+									const maxH = Math.max(40, yearWrap.clientHeight * (desktop ? hFrac : 0.96));
+									const lineCount = stacked ? rows : 1;
 									let lo = 16;
-									let hi = Math.min(maxH / rows, maxW * 1.15, 400);
+									let hi = Math.min(maxH / lineCount, maxW * 1.15, desktop ? maxPx : 400);
 
 									yearEl.style.fontSize = '100px';
 									const baseW = Math.max(1, yearEl.offsetWidth);
