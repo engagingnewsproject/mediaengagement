@@ -976,32 +976,7 @@
 								</div>
 							{% endif %}
 							{% if is_split_header and main.show_bottom_circuit %}
-								{# Bottom circuit from LOCAL/.../deo-lines/bottomCircuit.svg #}
-								<div class="ann__ri-bottom-deco-wrap" aria-hidden="true">
-									<svg class="ann__ri-bottom-deco" viewBox="0 0 1252 182" xmlns="http://www.w3.org/2000/svg" focusable="false">
-										{# Group1: right circle → line → left circle #}
-										<g class="ann__ri-bottom-deco-group ann__ri-bottom-deco-group--1" transform="translate(763, -6)">
-											<circle class="ann__ri-bottom-deco-dot ann__ri-bottom-deco-dot--1-right" cx="476.5" cy="67.5" r="12.5" fill="#333F48"/>
-											<path class="ann__ri-bottom-deco-path ann__ri-bottom-deco-path--1" d="M472.773 67.5 L-138 67 L-232 122 L-742 122" fill="none" stroke="#333F48" stroke-width="5" stroke-linecap="square"/>
-											<circle class="ann__ri-bottom-deco-dot ann__ri-bottom-deco-dot--1-left" cx="-750.5" cy="122.5" r="12.5" fill="#333F48"/>
-										</g>
-										{# Group2: left circle → line #}
-										<g class="ann__ri-bottom-deco-group ann__ri-bottom-deco-group--2" transform="matrix(-1 0 0 1 554 157)">
-											<circle class="ann__ri-bottom-deco-dot ann__ri-bottom-deco-dot--2" cx="305.5" cy="12.5" r="12.5" fill="#333F48"/>
-											<path class="ann__ri-bottom-deco-path ann__ri-bottom-deco-path--2" d="M301.773 12.5 L-107 13 L-240 -64 L-500 -64" fill="none" stroke="#333F48" stroke-width="5" stroke-linecap="square"/>
-										</g>
-										{# Group3: line only, right → left #}
-										<g class="ann__ri-bottom-deco-group ann__ri-bottom-deco-group--3">
-											<path class="ann__ri-bottom-deco-path ann__ri-bottom-deco-path--3" d="M973 9 L575 9 L472 68 L184 68" fill="none" stroke="#333F48" stroke-width="5" stroke-linecap="square"/>
-										</g>
-										{# Group4: left circle → line → right circle (path reversed so it draws L→R) #}
-										<g class="ann__ri-bottom-deco-group ann__ri-bottom-deco-group--4" transform="translate(437, 64)">
-											<circle class="ann__ri-bottom-deco-dot ann__ri-bottom-deco-dot--4-left" cx="-293.5" cy="-51.5" r="12.5" fill="#333F48"/>
-											<path class="ann__ri-bottom-deco-path ann__ri-bottom-deco-path--4" d="M-284 -51 L29 -51 L236 68 L472.773 67.5" fill="none" stroke="#333F48" stroke-width="5" stroke-linecap="square"/>
-											<circle class="ann__ri-bottom-deco-dot ann__ri-bottom-deco-dot--4-right" cx="476.5" cy="67.5" r="12.5" fill="#333F48"/>
-										</g>
-									</svg>
-								</div>
+								{% include "partial/ann-bottom-circuit.twig" %}
 							{% endif %}
 						</div>
 					</div>
@@ -1032,9 +1007,20 @@
 
 			{# OUTCOMES #}
 			{% elseif main.acf_fc_layout == 'outcomes' %}
-				<section class="ann__outcomes ann__sct wrapper--pad-xlg ann__sct_parallax" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %}>
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
+				{% set outcome_image_width = main.outcome_image_width ? main.outcome_image_width : '33' %}
+				<section class="ann__outcomes ann__sct{% if not is_split_header %} wrapper--pad-xlg{% endif %} ann__sct_parallax ann__outcomes--img-{{ outcome_image_width }}{% if is_split_header %} ann__outcomes--split-header ann__outcomes--split-header-{{ split_header_width }}{% endif %}" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %}>
+					{% if main.header_group.show_title and is_split_full %}
+						{# Full-bleed ss4 header — outside padded container #}
+						{% include "partial/section-header.twig" %}
+					{% endif %}
 					<div class="ann__outcomes_container ann__width-page">
-						{% if main.header_group.show_title %}
+						{% if main.header_group.show_title and is_split_header and not is_split_full %}
+							{# Page-width ss4 header — inside content column #}
+							{% include "partial/section-header.twig" %}
+						{% elseif main.header_group.show_title and not is_split_header %}
 							{% include "partial/section-header.twig" with {'width': 'page'} %}
 						{% endif %}
 						<div class="ann__outcomes_container-bottom">
@@ -1056,6 +1042,9 @@
 									{% endif %}
 								</div>
 							{% endfor %}
+							{% if is_split_header and main.show_bottom_circuit %}
+								{% include "partial/ann-bottom-circuit.twig" %}
+							{% endif %}
 						</div>
 					</div>
 					{% if main.background.background_image %}

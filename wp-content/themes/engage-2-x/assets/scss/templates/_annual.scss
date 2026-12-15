@@ -2111,17 +2111,48 @@ svg.deco-border-svg {
 			}
 		}
 		&-left {
-			width: 250px;
+			width: 100%;
 			height: auto;
+			flex-shrink: 0;
+
+			@include media($phablet) {
+				width: 33.333%;
+			}
+
+			img {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
 		}
-		
+
 		&-right {
 			display: flex;
 			flex-direction: column;
 			flex: 1;
+			min-width: 0;
 		}
 	}
-		.ann__outcomes_container {
+
+	&.ann__outcomes--img-25 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 25%;
+		}
+	}
+
+	&.ann__outcomes--img-33 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 33.333%;
+		}
+	}
+
+	&.ann__outcomes--img-50 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 50%;
+		}
+	}
+
+	.ann__outcomes_container {
 		display: grid;
 		row-gap: 2em;
 	}
@@ -2913,6 +2944,71 @@ svg.deco-border-svg {
 	&.ann__research-initiatives--split-header-page {
 		.ann__research-initiatives_container > .ann__split-header {
 			// Span the page column (cancel container side padding)
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// Outcomes split header (same ACF options as Research Initiatives)
+.ann__outcomes--split-header {
+	// Drop default Outcomes padding so the bar can go edge-to-edge
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	&.ann__outcomes--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		.ann__outcomes_container {
+			padding: 2.5rem 2em 3em;
+
+			@include media($laptop) {
+				padding: 2.5rem 0 4em;
+			}
+		}
+	}
+
+	&.ann__outcomes--split-header-page {
+		.ann__outcomes_container {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		.ann__outcomes_container > .ann__split-header {
 			margin-left: -2em;
 			margin-right: -2em;
 			margin-bottom: 1.5rem;
