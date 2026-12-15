@@ -1,6 +1,7 @@
 {% if main.header_group.header_style == 'split_bar' %}
 	{% set bar_color = main.header_group.header_bar_color ? main.header_group.header_bar_color : '#343f49' %}
-	{% set circuit_id = main.header_group.header_circuit %}
+	{# Inline vector deco from LOCAL/.../deo-lines (Group1 bent, Group2 straight). #}
+	{% set deco_seam = 20 %}
 	<div class="ann__split-header">
 		<div class="ann__split-header_bar" style="background-color:{{ bar_color }};">
 			<div class="ann__split-header_inner ann__split-header_inner--bar">
@@ -9,19 +10,68 @@
 				{% endif %}
 			</div>
 		</div>
-		{% if circuit_id %}
-			{# Outside overflow:hidden bar so it can straddle the seam #}
-			<div class="ann__split-header_deco-wrap" aria-hidden="true">
-				<img
-					class="ann__split-header_deco"
-					src="{{ get_image(circuit_id).src }}"
-					srcset="{{ get_image(circuit_id).srcset }}"
-					sizes="{{ get_image(circuit_id).img_sizes }}"
-					alt=""
-					loading="eager"
-				/>
-			</div>
-		{% endif %}
+		{# Outside overflow:hidden bar so it can straddle the seam #}
+		<div class="ann__split-header_deco-wrap" aria-hidden="true">
+			{# Coords = sketch viewBox + translate(3,3) from lines-and-dots.svg #}
+			<svg class="ann__split-header_deco" viewBox="0 0 492 83" xmlns="http://www.w3.org/2000/svg" focusable="false">
+				<defs>
+					<clipPath id="annSplitDecoBar">
+						<rect x="0" y="0" width="492" height="{{ deco_seam }}"/>
+					</clipPath>
+					<clipPath id="annSplitDecoPage">
+						<rect x="0" y="{{ deco_seam }}" width="492" height="{{ 83 - deco_seam }}"/>
+					</clipPath>
+				</defs>
+				{# White where the bent path sits on the dark bar #}
+				<g clip-path="url(#annSplitDecoBar)">
+					<path
+						class="ann__split-header_deco-path ann__split-header_deco-path--a"
+						d="M475.773 70.5 L271.5 70.5 L196 3 L3 3"
+						fill="none"
+						stroke="#fff"
+						stroke-width="5"
+						stroke-linecap="square"
+						stroke-linejoin="miter"
+					/>
+				</g>
+				{# Dark on the white page #}
+				<g clip-path="url(#annSplitDecoPage)">
+					<path
+						class="ann__split-header_deco-path ann__split-header_deco-path--a"
+						d="M475.773 70.5 L271.5 70.5 L196 3 L3 3"
+						fill="none"
+						stroke="#333F48"
+						stroke-width="5"
+						stroke-linecap="square"
+						stroke-linejoin="miter"
+					/>
+					<line
+						class="ann__split-header_deco-path ann__split-header_deco-path--b"
+						x1="339.773"
+						y1="40.5"
+						x2="38.273"
+						y2="40.5"
+						stroke="#333F48"
+						stroke-width="5"
+						stroke-linecap="square"
+					/>
+					<circle
+						class="ann__split-header_deco-dot ann__split-header_deco-dot--a"
+						cx="479.5"
+						cy="70.5"
+						r="12.5"
+						fill="#333F48"
+					/>
+					<circle
+						class="ann__split-header_deco-dot ann__split-header_deco-dot--b"
+						cx="343.5"
+						cy="40.5"
+						r="12.5"
+						fill="#333F48"
+					/>
+				</g>
+			</svg>
+		</div>
 		{% if main.header_group.header %}
 			<div class="ann__split-header_lower">
 				<div class="ann__split-header_inner">

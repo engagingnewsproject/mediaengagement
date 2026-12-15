@@ -2582,7 +2582,7 @@ svg.deco-border-svg {
 // Root font-size = CENTER size; INITIATIVES + deco scale in em.
 .ann__split-header {
 	--split-center: clamp(2rem, 5.5vw, 3.75rem);
-	--split-bar-pad: 0.65em;
+	--split-bar-pad: 45px;
 	--split-inline: 1.5rem;
 
 	display: flex;
@@ -2593,7 +2593,7 @@ svg.deco-border-svg {
 
 	@include media($tablet) {
 		--split-center: clamp(2.5rem, 4.2vw, 4.25rem);
-		--split-bar-pad: 0.75em;
+		--split-bar-pad: 75px;
 		--split-inline: clamp(1.5rem, 4vw, 3rem);
 	}
 
@@ -2658,48 +2658,105 @@ svg.deco-border-svg {
 		padding-right: 0;
 		overflow: visible;
 		z-index: 2;
-		@include media($tablet) {
-			padding-right: var(--split-inline);
-		}
+		padding-right: var(--split-inline);
+		// @include media($tablet) {
+		// 	padding-right: var(--split-inline);
+		// }
 	}
 
 	&_deco {
 		display: block;
-		height: 3em;
+		height: 2.5em;
 		width: auto;
-		max-width: 55%;
-		margin-top: -1.36em;
-		object-fit: contain;
+		max-width: 30%;
+		margin-top: -1.13em;
+		overflow: visible;
 		pointer-events: none;
-		clip-path: inset(0 100% 0 0);
-		opacity: 0;
-		animation: annSplitHeaderDecoIn 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
 
 		@include media($tablet) {
-			height: 3.75em;
-			max-width: 40%;
-			margin-top: -1.7em;
+			height: 1.5em;
+			max-width: 20%;
+			margin-top: -0.56em;
+		}
+	}
+
+	// Group1 (bent/--a) first; Group2 (straight/--b) starts at Group1 halfway
+	--deco-g1-start: 0.3s;
+	--deco-g1-dot: 0.25s;
+	--deco-g1-path: 0.8s;
+	--deco-g1-path-start: 0.5s; // after g1 dot begins
+	--deco-g1-half: 0.8s; // g1-start + half of (dot lead + path) ≈ halfway
+	--deco-g2-dot: 0.25s;
+	--deco-g2-path: 0.55s;
+	--deco-g2-path-start: 1s; // g1-half + g2 dot
+
+	&_deco-path {
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		fill: none;
+
+		&--a {
+			stroke-dasharray: 500;
+			stroke-dashoffset: 500;
+			animation: annSplitDecoPathA var(--deco-g1-path) cubic-bezier(0.4, 0, 0.2, 1) var(--deco-g1-path-start) forwards;
 		}
 
-		@media (prefers-reduced-motion: reduce) {
-			clip-path: none;
+		&--b {
+			stroke-dasharray: 305;
+			stroke-dashoffset: 305;
+			animation: annSplitDecoPathB var(--deco-g2-path) cubic-bezier(0.4, 0, 0.2, 1) var(--deco-g2-path-start) forwards;
+		}
+	}
+
+	&_deco-dot {
+		transform-box: fill-box;
+		transform-origin: center;
+		transform: scale(0);
+		opacity: 0;
+
+		&--a {
+			animation: annSplitDecoDot var(--deco-g1-dot) cubic-bezier(0.34, 1.3, 0.64, 1) var(--deco-g1-start) forwards;
+		}
+
+		&--b {
+			animation: annSplitDecoDot var(--deco-g2-dot) cubic-bezier(0.34, 1.3, 0.64, 1) var(--deco-g1-half) forwards;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ann__split-header_deco-path {
+			stroke-dashoffset: 0;
+			animation: none;
+		}
+
+		.ann__split-header_deco-dot {
+			transform: scale(1);
 			opacity: 1;
 			animation: none;
 		}
 	}
 }
 
-@keyframes annSplitHeaderDecoIn {
+@keyframes annSplitDecoDot {
 	0% {
-		clip-path: inset(0 100% 0 0);
+		transform: scale(0);
 		opacity: 0;
 	}
-	12% {
+	100% {
+		transform: scale(1);
 		opacity: 1;
 	}
-	100% {
-		clip-path: inset(0 0 0 0);
-		opacity: 1;
+}
+
+@keyframes annSplitDecoPathA {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes annSplitDecoPathB {
+	to {
+		stroke-dashoffset: 0;
 	}
 }
 
