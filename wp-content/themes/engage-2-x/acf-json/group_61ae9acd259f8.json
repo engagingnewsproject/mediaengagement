@@ -5220,6 +5220,35 @@
                             "delay": 1
                         },
                         {
+                            "key": "field_6943a01ss4btmcirc",
+                            "label": "Bottom circuit",
+                            "name": "show_bottom_circuit",
+                            "aria-label": "",
+                            "type": "true_false",
+                            "instructions": "Animated circuit graphic below the body content (2026).",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6943a01ss4style",
+                                        "operator": "==",
+                                        "value": "split_bar"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "message": "",
+                            "default_value": 0,
+                            "allow_in_bindings": 0,
+                            "ui_on_text": "Show",
+                            "ui_off_text": "Hide",
+                            "ui": 1
+                        },
+                        {
                             "key": "field_672374e57ca95",
                             "label": "Settings",
                             "name": "",

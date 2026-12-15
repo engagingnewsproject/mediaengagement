@@ -1945,6 +1945,142 @@ svg.deco-border-svg {
 		}
 	}
 }
+
+// Bottom circuit (ss1) — split_bar Research Initiatives only
+.ann__ri-bottom-deco-wrap {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	margin-top: 3rem;
+	padding-bottom: 1rem;
+
+	@include media($tablet) {
+		margin-top: 4.5rem;
+		padding-bottom: 2rem;
+	}
+}
+
+.ann__ri-bottom-deco {
+	display: block;
+	width: 100%;
+	max-width: 15rem;
+	height: auto;
+	overflow: visible;
+	pointer-events: none;
+
+	@include media($tablet) {
+		max-width: 25rem;
+	}
+
+	// Group1 → 2 → 3 → 4 (bottomCircuit.svg sequences)
+	// G1: right dot → line → left dot | G2: left dot → line
+	// G3: line R→L | G4: left dot → line → right dot
+	--ri-dot: 0.25s;
+	--ri-ease: cubic-bezier(0.4, 0, 0.2, 1);
+	--ri-dot-ease: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+	--ri-g1-right: 0.15s;
+	--ri-g1-path: 0.35s;
+	--ri-g1-left: 1s;
+	--ri-g1-half: 0.7s;
+
+	--ri-g2-dot: 0.7s;
+	--ri-g2-path: 0.9s;
+	--ri-g2-half: 1.2s;
+
+	--ri-g3-path: 1.2s;
+	--ri-g3-half: 1.5s;
+
+	--ri-g4-left: 1.5s;
+	--ri-g4-path: 1.7s;
+	--ri-g4-right: 2.3s;
+
+	&-path {
+		fill: none;
+
+		&--1 {
+			stroke-dasharray: 1230;
+			stroke-dashoffset: 1230;
+			animation: annRiBottomPath 0.7s var(--ri-ease) var(--ri-g1-path) forwards;
+		}
+
+		&--2 {
+			stroke-dasharray: 825;
+			stroke-dashoffset: 825;
+			animation: annRiBottomPath 0.65s var(--ri-ease) var(--ri-g2-path) forwards;
+		}
+
+		&--3 {
+			stroke-dasharray: 805;
+			stroke-dashoffset: 805;
+			animation: annRiBottomPath 0.6s var(--ri-ease) var(--ri-g3-path) forwards;
+		}
+
+		&--4 {
+			stroke-dasharray: 790;
+			stroke-dashoffset: 790;
+			animation: annRiBottomPath 0.65s var(--ri-ease) var(--ri-g4-path) forwards;
+		}
+	}
+
+	&-dot {
+		transform-box: fill-box;
+		transform-origin: center;
+		transform: scale(0);
+		opacity: 0;
+
+		&--1-right {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g1-right) forwards;
+		}
+
+		&--1-left {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g1-left) forwards;
+		}
+
+		&--2 {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g2-dot) forwards;
+		}
+
+		&--4-left {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g4-left) forwards;
+		}
+
+		&--4-right {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g4-right) forwards;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ann__ri-bottom-deco-path {
+			stroke-dashoffset: 0;
+			animation: none;
+		}
+
+		.ann__ri-bottom-deco-dot {
+			transform: scale(1);
+			opacity: 1;
+			animation: none;
+		}
+	}
+}
+
+@keyframes annRiBottomDot {
+	0% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes annRiBottomPath {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
 .ann__outcomes {
 	display: flex;
 	flex-direction: column;
