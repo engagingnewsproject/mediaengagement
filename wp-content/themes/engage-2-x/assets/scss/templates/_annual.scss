@@ -2449,6 +2449,134 @@ svg.deco-border-svg {
 	}
 }
 
+// Mission split — 2026 page 2 (mobile stack / desktop headline | card)
+.ann__mission-split {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	background-color: #fff;
+
+	@include media($tablet) {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		min-height: 100vh;
+	}
+
+	// Full-bleed bg: left edge of viewport → right, full section height
+	&_bleed {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		pointer-events: none;
+	}
+
+	&_headline {
+		position: relative;
+		z-index: 1;
+		padding: 2.5rem 1.5rem 2rem;
+		background-color: #fff;
+		color: #343f49;
+		font-family: $font-family-anton;
+		font-weight: 400;
+		font-size: clamp(1.6rem, 6.5vw, 2.85rem);
+		line-height: 1.05;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+
+		p {
+			margin: 0;
+		}
+
+		@include media($tablet) {
+			display: flex;
+			align-items: center;
+			padding: 4rem 3.5rem;
+			font-size: clamp(1.75rem, 3vw, 3.25rem);
+		}
+	}
+
+	&_panel {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem 1.25rem 2.5rem;
+		background-color: #343f49;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		isolation: isolate;
+
+		@include media($tablet) {
+			padding: 3rem;
+			min-height: 100%;
+		}
+	}
+
+	// Contain: image stays in the blue panel only
+	&--bg-contain &_panel {
+		@include media($tablet) {
+			background-size: contain;
+			background-position: center;
+		}
+	}
+
+	// Full width: bleed layer owns the image; panel is clear so it shows through
+	&--bg-full_width &_panel {
+		background-color: transparent;
+		background-image: none;
+	}
+
+	&_panel_wash {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-color: var(--mission-panel-bg, rgba(52, 63, 73, 0.92));
+		pointer-events: none;
+	}
+
+	&_card {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		width: 100%;
+		max-width: 40rem;
+		padding: 1.75rem 1.5rem;
+		border: 1px solid #fff;
+		border-radius: 0.75rem;
+		background-color: rgba(52, 63, 73, 0.55);
+		color: #fff;
+		font-family: $font-family-sans-serif;
+		font-size: clamp(1.0625rem, 3vw, 1.25rem);
+		font-weight: 400;
+		line-height: 1.55;
+
+		@include media($tablet) {
+			max-width: none;
+			padding: 2.25rem 2rem;
+			gap: 1.75rem;
+			font-size: clamp(1.125rem, 1.65vw, 1.4rem);
+		}
+	}
+
+	&_body {
+		p {
+			margin: 0;
+
+			+ p {
+				margin-top: 1em;
+			}
+		}
+	}
+}
+
 // 2026 only — Anton for headers / all-caps / former Founders display text.
 // Prior-year pages omit .ann--2026 and keep shared Founders + inherited faces.
 .ann--2026 {
@@ -2470,14 +2598,16 @@ svg.deco-border-svg {
 	.ann__landing_circle_logo text,
 	.ann__landing_network_topbar_text,
 	.ann__landing_network_title,
-	.ann__landing_network_year {
+	.ann__landing_network_year,
+	.ann__mission-split_headline {
 		font-family: $font-family-anton;
 	}
 
 	// Anton is Regular 400 only — drop Founders tracking/faux-bold on the network hero.
 	.ann__landing_network_topbar_text,
 	.ann__landing_network_title,
-	.ann__landing_network_year {
+	.ann__landing_network_year,
+	.ann__mission-split_headline {
 		font-weight: 400;
 		letter-spacing: 0;
 	}

@@ -1043,6 +1043,48 @@
 						{% endif %}
 					{% endif %}
 				</section>
+
+			{# MISSION SPLIT (2026 page 2) #}
+			{% elseif main.acf_fc_layout == 'mission_split' %}
+				{% set mission_network_url = main.network_image ? get_image(main.network_image).src : null %}
+				{% set mission_bg_size = main.panel_bg_size_desktop ? main.panel_bg_size_desktop : 'full_width' %}
+				<section class="ann__mission-split{% if mission_network_url %} ann__mission-split--bg-{{ mission_bg_size }}{% endif %}">
+					{% if mission_network_url and mission_bg_size == 'full_width' %}
+						<div
+							class="ann__mission-split_bleed"
+							style="background-image:url({{ mission_network_url }});"
+							aria-hidden="true"
+						></div>
+					{% endif %}
+					{% if main.headline %}
+						<div class="ann__mission-split_headline"{% if main.headline_color %} style="color:{{ main.headline_color }};"{% endif %}>
+							{{ main.headline|raw }}
+						</div>
+					{% endif %}
+					<div
+						class="ann__mission-split_panel"
+						{% if main.panel_background or (mission_network_url and mission_bg_size == 'contain') %}
+							style="{% if main.panel_background %}--mission-panel-bg: {{ main.panel_background }};{% endif %}{% if mission_network_url and mission_bg_size == 'contain' %} background-image:url({{ mission_network_url }});{% endif %}"
+						{% endif %}
+					>
+						{% if main.panel_background %}
+							<div class="ann__mission-split_panel_wash" aria-hidden="true"></div>
+						{% endif %}
+						{% if main.body_left or main.body_right %}
+							<div
+								class="ann__mission-split_card"
+								style="{% if main.card_border_color %}border-color:{{ main.card_border_color }};{% endif %}{% if main.card_fill %}background-color:{{ main.card_fill }};{% endif %}{% if main.body_text_color %}color:{{ main.body_text_color }};{% endif %}"
+							>
+								{% if main.body_left %}
+									<div class="ann__mission-split_body">{{ main.body_left|raw }}</div>
+								{% endif %}
+								{% if main.body_right %}
+									<div class="ann__mission-split_body">{{ main.body_right|raw }}</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+				</section>
 			{% endif %}
 		{% endfor %}
 

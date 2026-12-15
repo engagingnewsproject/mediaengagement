@@ -34,7 +34,7 @@
                 "class": "",
                 "id": ""
             },
-            "message": "<p><strong>Default colors:<\/strong><\/p>\r\n<ul>\r\n<li>Blue: #30383D<\/li>\r\n<li>Red: #AE542D<\/li>\r\n<li>Orange: #CC6B00<\/li>\r\n<li>Black: #1A1919<\/li>\r\n<\/ul>\r\n\r\n<p><strong>You can add the animation to any image you insert into the WYSIWYG editor:<\/strong><\/p>\r\n<ol>\r\n<li>Click image & Edit pencil<\/li>\r\n<li>Toggle \"Advanced Options\"<\/li>\r\n<li>Add this class name to the \"Image CSS Class\": <pre>fade-in-up-1<\/pre><\/li>\r\n<\/ol>\r\n<p><strong>Tip<\/strong><\/p>\r\n<p>If you do not want to show an element, leave it blank or clear it's value. <em>Elements without a value are not rendered on the front end.<\/em><\/p>\r\n\r\n<p><strong>Editor tip:<\/strong> Prefer adding sections as you need them rather than duplicating an entire prior-year report into one draft. Each section adds more editors and images to the edit screen.<\/p>",
+            "message": "<p><strong>Default colors:</strong></p>\r\n<ul>\r\n<li>Blue: #30383D</li>\r\n<li>Red: #AE542D</li>\r\n<li>Orange: #CC6B00</li>\r\n<li>Black: #1A1919</li>\r\n</ul>\r\n\r\n<p><strong>You can add the animation to any image you insert into the WYSIWYG editor:</strong></p>\r\n<ol>\r\n<li>Click image & Edit pencil</li>\r\n<li>Toggle \"Advanced Options\"</li>\r\n<li>Add this class name to the \"Image CSS Class\": <pre>fade-in-up-1</pre></li>\r\n</ol>\r\n<p><strong>Tip</strong></p>\r\n<p>If you do not want to show an element, leave it blank or clear it's value. <em>Elements without a value are not rendered on the front end.</em></p>\r\n\r\n<p><strong>Editor tip:</strong> Prefer adding sections as you need them rather than duplicating an entire prior-year report into one draft. Each section adds more editors and images to the edit screen.</p>",
             "new_lines": "wpautop",
             "esc_html": 0
         },
@@ -111,7 +111,7 @@
                 "class": "",
                 "id": ""
             },
-            "default_value": "http:\/\/localhost:10004\/wp-content\/uploads\/2021\/03\/CME-2020-Annual-Report.pdf",
+            "default_value": "http://localhost:10004/wp-content/uploads/2021/03/CME-2020-Annual-Report.pdf",
             "placeholder": ""
         },
         {
@@ -230,7 +230,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "Looking at what we’ve accomplished this past year, you would hardly know it has been filled with challenges. For that, I am grateful to work with people who see difficult times and rise to the occasion, working harder out of a commitment to making a difference and a belief that media engagement is a critical piece of the puzzle. As the country closed down due to the coronavirus pandemic, we got to work analyzing what the public wanted to know from local news and whether the information was available. When protests against police brutality broke out across the country, Associate Director Dr. Gina Masullo put a team together to study how journalism could better serve Black Americans. As the election approached, Program Director of Propaganda Dr. Sam Woolley and his team reported on the campaigns’ use of new technologies and shared their expertise with media outlets around the world. As the media became critical conduits for information and belonging, Program Director of Media Ethics Dr. Scott Stroud and his team published their 100th case study and saw more use of their work as many moved to online learning. And as science communication took center stage, Program Director of Science Communication Dr. Anthony Dudo and his team investigated how to diversify the scientists that communicate with the public and how to help the public learn about the coronavirus pandemic. Throughout all of these efforts, students at the university worked with the center, gaining valuable experience and helping to push our work forward despite an interrupted educational experience.",
+                            "default_value": "Looking at what we\u2019ve accomplished this past year, you would hardly know it has been filled with challenges. For that, I am grateful to work with people who see difficult times and rise to the occasion, working harder out of a commitment to making a difference and a belief that media engagement is a critical piece of the puzzle. As the country closed down due to the coronavirus pandemic, we got to work analyzing what the public wanted to know from local news and whether the information was available. When protests against police brutality broke out across the country, Associate Director Dr. Gina Masullo put a team together to study how journalism could better serve Black Americans. As the election approached, Program Director of Propaganda Dr. Sam Woolley and his team reported on the campaigns\u2019 use of new technologies and shared their expertise with media outlets around the world. As the media became critical conduits for information and belonging, Program Director of Media Ethics Dr. Scott Stroud and his team published their 100th case study and saw more use of their work as many moved to online learning. And as science communication took center stage, Program Director of Science Communication Dr. Anthony Dudo and his team investigated how to diversify the scientists that communicate with the public and how to help the public learn about the coronavirus pandemic. Throughout all of these efforts, students at the university worked with the center, gaining valuable experience and helping to push our work forward despite an interrupted educational experience.",
                             "tabs": "all",
                             "toolbar": "full",
                             "media_upload": 0,
@@ -689,7 +689,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "DEAR FRIENDS AND SUPPORTERS,\r\nThe past year has made us more steadfast in our mission to understand and improve the information ecosystem for the benefit of democracy. As you’ll see in this report, we have worked to improve newsroom practices, help scientists with communication training, challenge students to think about ethical questions from multiple vantage points, and educate policymakers and the public about the effects of social media as well as the spread of propaganda and misinformation via encrypted messaging apps.\r\n\r\nThe significance of our contributions can be seen in the adoptions of our recommendations, media coverage of our findings, and invitations to share our expertise with influential and diverse organizations. I could not be prouder to work alongside the immensely talented faculty, students, and staff at the center and the many others at The University of Texas at Austin who make our work possible.",
+                            "default_value": "DEAR FRIENDS AND SUPPORTERS,\r\nThe past year has made us more steadfast in our mission to understand and improve the information ecosystem for the benefit of democracy. As you\u2019ll see in this report, we have worked to improve newsroom practices, help scientists with communication training, challenge students to think about ethical questions from multiple vantage points, and educate policymakers and the public about the effects of social media as well as the spread of propaganda and misinformation via encrypted messaging apps.\r\n\r\nThe significance of our contributions can be seen in the adoptions of our recommendations, media coverage of our findings, and invitations to share our expertise with influential and diverse organizations. I could not be prouder to work alongside the immensely talented faculty, students, and staff at the center and the many others at The University of Texas at Austin who make our work possible.",
                             "allow_in_bindings": 0,
                             "tabs": "all",
                             "toolbar": "full",
@@ -718,7 +718,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "The past year has made us more steadfast in our mission to understand and improve the information ecosystem for the benefit of democracy. As you’ll see in this report, we have worked to improve newsroom practices, help scientists with communication training, challenge students to think about ethical questions from multiple vantage points, and educate policymakers and the public about the effects of social media as well as the spread of propaganda and misinformation via encrypted messaging apps.",
+                            "default_value": "The past year has made us more steadfast in our mission to understand and improve the information ecosystem for the benefit of democracy. As you\u2019ll see in this report, we have worked to improve newsroom practices, help scientists with communication training, challenge students to think about ethical questions from multiple vantage points, and educate policymakers and the public about the effects of social media as well as the spread of propaganda and misinformation via encrypted messaging apps.",
                             "allow_in_bindings": 0,
                             "tabs": "all",
                             "toolbar": "full",
@@ -823,7 +823,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "In this challenging context, the center is poised to help find solutions. We have projects underway on the news media’s role in informing communities and combatting misinformation, the use of AI in political campaigns, social media’s function in elections, scientists’ preparation for public communication, and strategies to build connections across party lines. We hope that you will reach out if any of these topics resonate with your interests.",
+                            "default_value": "In this challenging context, the center is poised to help find solutions. We have projects underway on the news media\u2019s role in informing communities and combatting misinformation, the use of AI in political campaigns, social media\u2019s function in elections, scientists\u2019 preparation for public communication, and strategies to build connections across party lines. We hope that you will reach out if any of these topics resonate with your interests.",
                             "allow_in_bindings": 0,
                             "tabs": "all",
                             "toolbar": "full",
@@ -2234,7 +2234,7 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "default_value": "https:\/\/www.memberurlex.com",
+                                    "default_value": "https://www.memberurlex.com",
                                     "placeholder": "",
                                     "parent_repeater": "field_61aea7d8c0188"
                                 },
@@ -2890,7 +2890,7 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "default_value": "https:\/\/www.facebook.com\/MediaEngagement\/",
+                                    "default_value": "https://www.facebook.com/MediaEngagement/",
                                     "placeholder": "",
                                     "parent_repeater": "field_61aeb5302939a"
                                 }
@@ -2930,7 +2930,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "https:\/\/utdirect.utexas.edu\/apps\/utgiving\/online\/nlogon\/?menu=COEN",
+                            "default_value": "https://utdirect.utexas.edu/apps/utgiving/online/nlogon/?menu=COEN",
                             "placeholder": ""
                         },
                         {
@@ -3268,7 +3268,7 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "default_value": "2021 Highlights\r\nResearch and Publications\r\n• Published XX scholarly articles, XX white papers, XX book chapters\r\n• Published a series of papers examining how news organizations can bridge divides and better connect with underrepresented communities\r\n• Published research on strategies that social media can use to combat misinformation\r\n• Collaborated with XX news organizations and platforms such as Facebook, Google, and Twitter\r\n\r\nPresentations and Workshops\r\n• Participated in more than XX invited speaking engagements\r\n• Presented at conferences including the American Political Science Association, the Association for Education in Journalism and Mass Communication, the International Communication Association, the New England Newspaper Convention, and SXSW\r\n• Held workshops for news organizations on topics such as building trust in news, how to approach comment sections, social media best practices, how to better connect with conservative and right-leaning audiences, and approaches to Solidarity Journalism\r\n• Presented “How Newsrooms Can Help Bridge Divides” to an audience of more than 300 at SXSW\r\n\r\nSignature Events\r\n• Hosted two roundtables: one to discuss the state of the public interest standard and one to understand the latest thinking on comment sections\r\n• Co-sponsored the New_ Public festival, an event focused on building better digital spaces, where CME released the results of a two-year study",
+                                    "default_value": "2021 Highlights\r\nResearch and Publications\r\n\u2022 Published XX scholarly articles, XX white papers, XX book chapters\r\n\u2022 Published a series of papers examining how news organizations can bridge divides and better connect with underrepresented communities\r\n\u2022 Published research on strategies that social media can use to combat misinformation\r\n\u2022 Collaborated with XX news organizations and platforms such as Facebook, Google, and Twitter\r\n\r\nPresentations and Workshops\r\n\u2022 Participated in more than XX invited speaking engagements\r\n\u2022 Presented at conferences including the American Political Science Association, the Association for Education in Journalism and Mass Communication, the International Communication Association, the New England Newspaper Convention, and SXSW\r\n\u2022 Held workshops for news organizations on topics such as building trust in news, how to approach comment sections, social media best practices, how to better connect with conservative and right-leaning audiences, and approaches to Solidarity Journalism\r\n\u2022 Presented \u201cHow Newsrooms Can Help Bridge Divides\u201d to an audience of more than 300 at SXSW\r\n\r\nSignature Events\r\n\u2022 Hosted two roundtables: one to discuss the state of the public interest standard and one to understand the latest thinking on comment sections\r\n\u2022 Co-sponsored the New_ Public festival, an event focused on building better digital spaces, where CME released the results of a two-year study",
                                     "tabs": "all",
                                     "toolbar": "full",
                                     "media_upload": 1,
@@ -3559,7 +3559,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "\/",
+                            "default_value": "/",
                             "allow_in_bindings": 0,
                             "placeholder": ""
                         },
@@ -3713,7 +3713,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": 0.95999999999999996,
+                            "default_value": 0.96,
                             "min": 0.5,
                             "max": 1,
                             "allow_in_bindings": 0,
@@ -3744,7 +3744,7 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": 0.92000000000000004,
+                            "default_value": 0.92,
                             "min": 0.5,
                             "max": 1,
                             "allow_in_bindings": 0,
@@ -5748,6 +5748,286 @@
                     ],
                     "min": "",
                     "max": ""
+                },
+                "layout_6942d0a1miss01": {
+                    "key": "layout_6942d0a1miss01",
+                    "name": "mission_split",
+                    "label": "Mission split",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_6942d0a1miss02",
+                            "label": "Content",
+                            "name": "",
+                            "aria-label": "",
+                            "type": "tab",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "placement": "top",
+                            "endpoint": 0,
+                            "selected": 0
+                        },
+                        {
+                            "key": "field_6942d0a1miss03",
+                            "label": "Headline",
+                            "name": "headline",
+                            "aria-label": "",
+                            "type": "wysiwyg",
+                            "instructions": "Mission statement. Apply orange text color in the editor for the highlight phrase (e.g. TECHNOLOGY CONNECTS PEOPLE).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "tabs": "all",
+                            "toolbar": "full",
+                            "media_upload": 0,
+                            "delay": 0
+                        },
+                        {
+                            "key": "field_6942d0a1miss04",
+                            "label": "Body left",
+                            "name": "body_left",
+                            "aria-label": "",
+                            "type": "textarea",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "allow_in_bindings": 0,
+                            "rows": 5,
+                            "placeholder": "",
+                            "new_lines": "wpautop"
+                        },
+                        {
+                            "key": "field_6942d0a1miss05",
+                            "label": "Body right",
+                            "name": "body_right",
+                            "aria-label": "",
+                            "type": "textarea",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "allow_in_bindings": 0,
+                            "rows": 5,
+                            "placeholder": "",
+                            "new_lines": "wpautop"
+                        },
+                        {
+                            "key": "field_6942d0a1miss06",
+                            "label": "Settings",
+                            "name": "",
+                            "aria-label": "",
+                            "type": "tab",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "placement": "top",
+                            "endpoint": 0,
+                            "selected": 0
+                        },
+                        {
+                            "key": "field_6942d0a1miss07",
+                            "label": "Background image",
+                            "name": "network_image",
+                            "aria-label": "",
+                            "type": "image",
+                            "instructions": "Image behind the blue panel / body card (e.g. full-strength network graphic).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "id",
+                            "library": "all",
+                            "min_width": "",
+                            "min_height": "",
+                            "min_size": "",
+                            "max_width": "",
+                            "max_height": "",
+                            "max_size": "",
+                            "mime_types": "",
+                            "allow_in_bindings": 0,
+                            "preview_size": "medium"
+                        },
+                        {
+                            "key": "field_6942d0a1miss0d",
+                            "label": "Background image size (desktop)",
+                            "name": "panel_bg_size_desktop",
+                            "aria-label": "",
+                            "type": "select",
+                            "instructions": "Desktop: Contain keeps the image in the blue panel. Full width stretches it across the whole section (left\u2192right of the page, full height); the white headline covers the left half.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942d0a1miss07",
+                                        "operator": "!=empty"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "choices": {
+                                "contain": "Contain",
+                                "full_width": "Full width (page)"
+                            },
+                            "default_value": "full_width",
+                            "return_format": "value",
+                            "multiple": 0,
+                            "allow_null": 0,
+                            "ui": 0,
+                            "ajax": 0,
+                            "placeholder": "",
+                            "allow_in_bindings": 0,
+                            "create_options": 0,
+                            "save_options": 0
+                        },
+                        {
+                            "key": "field_6942d0a1miss08",
+                            "label": "Headline color",
+                            "name": "headline_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Default color for non-highlighted headline text.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "#343f49",
+                            "enable_opacity": 0,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_6942d0a1miss09",
+                            "label": "Panel background",
+                            "name": "panel_background",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Dark wash under/over the network image. Opacity supported.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "rgba(52, 63, 73, 0.92)",
+                            "enable_opacity": 1,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_6942d0a1miss0a",
+                            "label": "Card border color",
+                            "name": "card_border_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "#ffffff",
+                            "enable_opacity": 0,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_6942d0a1miss0b",
+                            "label": "Card fill",
+                            "name": "card_fill",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Semi-transparent fill inside the bordered card. Opacity supported.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "rgba(52, 63, 73, 0.55)",
+                            "enable_opacity": 1,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_6942d0a1miss0c",
+                            "label": "Body text color",
+                            "name": "body_text_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "#ffffff",
+                            "enable_opacity": 0,
+                            "return_format": "string",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
                 }
             },
             "min": "",
@@ -5777,5 +6057,5 @@
     "enable_acf_abilities": true,
     "ai_description": "",
     "allow_ai_access": false,
-    "modified": 1797294209
+    "modified": 1797296281
 }
