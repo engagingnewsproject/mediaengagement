@@ -100,7 +100,6 @@
 					{# vars #}
 					{% set background_color = null %}
 					{% set deco_border = null %}
-					{% set align_content = '' %}
 					{% set align = main.align %}
 					{% set align_text = main.align_text %}
 					{# background color #}
@@ -111,14 +110,25 @@
 					{% if main.deco_border %}
 							{% set deco_border = theme.link ~ '/assets/img/annual-staff-border.svg' %}
 					{% endif %}
-					{# grid align #}
+					{# grid align — map ACF values to flex-friendly modifiers #}
+					{% set item_align_class = '' %}
 					{% if main.change_alignment %}
-						{% set align_content = 'style="justify-items:' ~ align ~ '; text-align:' ~ align_text ~ '; align-items:' ~ align_text ~ '"' %}
+						{% if align == 'center' %}
+							{% set item_align_class = item_align_class ~ ' ann__grid_item--align-center' %}
+						{% elseif align == 'right' %}
+							{% set item_align_class = item_align_class ~ ' ann__grid_item--align-end' %}
+						{% endif %}
+						{% if align_text == 'center' %}
+							{% set item_align_class = item_align_class ~ ' ann__grid_item--text-center' %}
+						{% elseif align_text == 'right' %}
+							{% set item_align_class = item_align_class ~ ' ann__grid_item--text-end' %}
+						{% endif %}
 					{% endif %}
 					{# grid columns #}
 					{% set columns = 'grid_columns-' ~ main.grid_columns %}
 					{# grid columns #}
 					{% set gap = 'grid_columns_gap-' ~ main.grid_columns_gap %}
+					{% set image_size = main.grid_image_size ? main.grid_image_size : 'full' %}
 					{# section id #}
 					{% if main.header_group.header %}
 						{% set id = main.header_group.header | trim | replace({' ': '-'}) | lower %}
@@ -133,35 +143,42 @@
 					{% if main.header_group.show_title and is_split_full %}
 						{% include "partial/section-header.twig" %}
 					{% endif %}
-					<div class="ann__width-full ann__sct ann__sct_grid_inner">
+					<div class="ann__width-full ann__sct ann__sct_grid_inner{% if main.intro_content %} ann__sct_grid_inner--has-intro{% endif %}">
 						{% if main.header_group.show_title and is_split_header and not is_split_full %}
 							{% include "partial/section-header.twig" %}
 						{% elseif main.header_group.show_title and not is_split_header %}
 							{% include "partial/section-header.twig" %}
 						{% endif %}
-						<div class="ann__grid grid ann__image-grid {% if deco_border %} ann_grid_deco_border{% endif %} {{columns}} {{gap}}">
+						{% if main.intro_content %}
+							<div class="ann__sct_grid_intro item-animate">
+								{{ main.intro_content|raw }}
+							</div>
+						{% endif %}
+						<div class="ann__grid grid ann__image-grid ann__image-grid--size-{{ image_size }} {% if deco_border %} ann_grid_deco_border{% endif %} {{columns}} {{gap}}">
 							{% for item in main.highlight %}
-								<div class="ann__grid_item {% if item.link %}item-linked{% endif %} {% if deco_border %}ann__grid_item-relative{% endif %} item-animate" {{align_content}}>
+								<div class="ann__grid_item{% if item.link %} item-linked{% endif %}{{ item_align_class }} item-animate">
 									{% if item.link %}
 									<a href="{{ item.link }}" class="tile__link"></a>
 									{% endif %}
 									{% if item.highlight_icon %}
-										<img 
-											src="{{ get_image(item.highlight_icon).src('medium') }}" 
-											srcset="{{ get_image(item.highlight_icon).srcset }}"
-											sizes="{{ get_image(item.highlight_icon).img_sizes }}"
-											alt="{{ get_image(item.highlight_icon).alt }}"
-											loading="eager" />
-										{% if deco_border %}
-											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153 155" class="deco-border-svg">
-												<g fill="none" fill-rule="evenodd">
-													<path stroke="#30383D" stroke-width="3" d="M75.763 146.488c38.375 0 69.485-31.335 69.485-69.99 0-38.656-31.11-69.991-69.485-69.991-38.374 0-69.485 31.335-69.485 69.991 0 38.655 31.11 69.99 69.485 69.99Z"/>
-													<path fill="#AE542D" d="M19.08 25.828c-27.812 31.666-24.875 80.045 6.562 108.06 9.667 8.616 20.906 14.29 32.64 17.112l.002-3.16c-11.01-2.768-21.544-8.149-30.628-16.245-30.18-26.895-32.999-73.34-6.298-103.737 26.7-30.4 72.807-33.239 102.987-6.345 30.177 26.894 32.998 73.337 6.298 103.737-9.869 11.236-22.39 18.694-35.779 22.29v3.174c14.242-3.662 27.583-11.51 38.056-23.434 27.812-31.665 24.875-80.046-6.56-108.06C94.921-8.797 46.891-5.838 19.08 25.827"/>
-													<path fill="#AE542D" d="M71.05 152.95a7.001 7.001 0 1 0 9.9-9.902 7.001 7.001 0 0 0-9.9 9.902"/>
-													<path fill="#30383D" d="M75.992 151 79 147.848l-.808-.848-2.249 2.355-2.182-2.287-.761.798z"/>
-												</g>
-											</svg>
-										{% endif %}
+										<div class="ann__grid_item_media{% if deco_border %} ann__grid_item-relative{% endif %}">
+											<img 
+												src="{{ get_image(item.highlight_icon).src('medium') }}" 
+												srcset="{{ get_image(item.highlight_icon).srcset }}"
+												sizes="{{ get_image(item.highlight_icon).img_sizes }}"
+												alt="{{ get_image(item.highlight_icon).alt }}"
+												loading="eager" />
+											{% if deco_border %}
+												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153 155" class="deco-border-svg">
+													<g fill="none" fill-rule="evenodd">
+														<path stroke="#30383D" stroke-width="3" d="M75.763 146.488c38.375 0 69.485-31.335 69.485-69.99 0-38.656-31.11-69.991-69.485-69.991-38.374 0-69.485 31.335-69.485 69.991 0 38.655 31.11 69.99 69.485 69.99Z"/>
+														<path fill="#AE542D" d="M19.08 25.828c-27.812 31.666-24.875 80.045 6.562 108.06 9.667 8.616 20.906 14.29 32.64 17.112l.002-3.16c-11.01-2.768-21.544-8.149-30.628-16.245-30.18-26.895-32.999-73.34-6.298-103.737 26.7-30.4 72.807-33.239 102.987-6.345 30.177 26.894 32.998 73.337 6.298 103.737-9.869 11.236-22.39 18.694-35.779 22.29v3.174c14.242-3.662 27.583-11.51 38.056-23.434 27.812-31.665 24.875-80.046-6.56-108.06C94.921-8.797 46.891-5.838 19.08 25.827"/>
+														<path fill="#AE542D" d="M71.05 152.95a7.001 7.001 0 1 0 9.9-9.902 7.001 7.001 0 0 0-9.9 9.902"/>
+														<path fill="#30383D" d="M75.992 151 79 147.848l-.808-.848-2.249 2.355-2.182-2.287-.761.798z"/>
+													</g>
+												</svg>
+											{% endif %}
+										</div>
 									{% endif %}
 									{% if item.highlight_number %}
 										<h2 class="ann__grid_num" {% if main.number_color %}style="color:{{ main.number_color }}"{% endif %}>{{ item.highlight_number }}</h2>
@@ -369,28 +386,53 @@
 					}
 					</style>
 				{% endif %}
-				<footer class="ann__sct ann__sct_footer wrapper--pad-huge" {% if main.background_color %}style="background-color:{{main.background_color}};"{% endif %} id="site-footer">
+				{% set footer_has_bg_img = main.background_image and main.background_image_src %}
+				<footer
+					class="ann__sct ann__sct_footer wrapper--pad-huge{% if footer_has_bg_img %} ann__sct_footer--has-bg-img{% endif %}"
+					{% if main.background_color %}style="background-color:{{ main.background_color }};{% if footer_has_bg_img %}--footer-bg-overlay:{{ main.background_color }};{% endif %}"{% endif %}
+					id="site-footer"
+				>
 					{% if main.contact_info %}
 						<div class="ann__contact_info">
 							{{ main.contact_info|raw }}
 						</div>
 					{% endif %}
-					<div class="ann__social {% if main.social_icon_layout %} ann__social-{{ main.social_icon_layout }}{% endif %}">
-						{% for social in main.socials %}
-							{% if social.social_name %}
-								{% set name = social.social_name %}
-								{% set path, name, ending = 'assets/img/icon-', name, '.svg' %}
-								{% set svg = [path, name, ending]|join %}
-								<div class="social item-animate">
-									<a href="{{ social.social_url }}" target="_blank" rel="noopener noreferrer">
-										{{ source(svg)|raw }}
-										{% if main.social_show_handle %}
-											{{ social.social_handle }}
-										{% endif %}
-									</a>
-								</div>
-							{% endif %}
-						{% endfor %}
+					{# Halo only around social intro + icons #}
+					{% set social_halo_size = main.social_halo_size ? main.social_halo_size : 'lg' %}
+					<div class="ann__footer_social_halo_wrap{% if main.social_halo %} ann__footer_social_halo_wrap--has-halo ann__footer_social_halo_wrap--size-{{ social_halo_size }}{% endif %}">
+						{% if main.social_halo %}
+							<img
+								class="ann__footer_social_halo"
+								src="{{ get_image(main.social_halo).src }}"
+								srcset="{{ get_image(main.social_halo).srcset }}"
+								sizes="(max-width: 800px) 90vw, 40rem"
+								alt=""
+								aria-hidden="true"
+								loading="eager"
+							/>
+						{% endif %}
+						{% if main.social_intro %}
+							<div class="ann__social_intro">
+								{{ main.social_intro|raw }}
+							</div>
+						{% endif %}
+						<div class="ann__social {% if main.social_icon_layout %} ann__social-{{ main.social_icon_layout }}{% endif %}">
+							{% for social in main.socials %}
+								{% if social.social_name %}
+									{% set name = social.social_name %}
+									{% set path, name, ending = 'assets/img/icon-', name, '.svg' %}
+									{% set svg = [path, name, ending]|join %}
+									<div class="social item-animate">
+										<a href="{{ social.social_url }}" target="_blank" rel="noopener noreferrer">
+											{{ source(svg)|raw }}
+											{% if main.social_show_handle %}
+												{{ social.social_handle }}
+											{% endif %}
+										</a>
+									</div>
+								{% endif %}
+							{% endfor %}
+						</div>
 					</div>
 					{% if main.gift_button_text %}
 						<div class="ann__gift_btn">
@@ -399,16 +441,14 @@
 							</a>
 						</div>
 					{% endif %}
-					{# background center image #}
-					{% if main.background_image %}
-						<div class="background_image-wrap">
-							<img class="background_image fade-in-up-1" 
-								src="{{ get_image(main.background_image_src).src('2048x2048') }}" 
-								srcset="{{ get_image(main.background_image_src).srcset }}" 
-								sizes="{{ get_image(main.background_image_src).img_sizes }}" 
-								alt="{{ get_image(main.background_image_src).alt }}" 
-								loading="eager" />
-						</div>
+					{# Full-bleed background — color overlays image when both are set #}
+					{% if footer_has_bg_img %}
+						<div
+							class="background_image-wrap"
+							style="background-image:url({{ get_image(main.background_image_src).src('2048x2048') }});"
+							role="img"
+							aria-label="{{ get_image(main.background_image_src).alt }}"
+						></div>
 					{% endif %}
 					{# background bottom left image #}
 					{% if main.bottom_left_deco_graphic %}

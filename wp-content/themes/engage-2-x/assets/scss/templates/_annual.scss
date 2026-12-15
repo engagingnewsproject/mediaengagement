@@ -628,6 +628,17 @@ blockquote {
 					margin: 2em auto;
 				}
       }
+
+			// Bottom circuit: parent `> div` forces column flex, which left-aligns
+			// a max-width SVG — keep row + center so it sits under the copy.
+			.ann__sct_parallax__container > .ann__ri-bottom-deco-wrap {
+				flex-direction: row;
+				justify-content: center;
+				align-items: center;
+				width: 100%;
+				margin-left: 0;
+				margin-right: 0;
+			}
       
       .ann__sct_parallax__container > h1 > p {
         margin-bottom: 0;
@@ -875,6 +886,7 @@ blockquote {
 		padding: 0;
 	}
 	.ann__grid_item {
+		position: relative; // contain .tile__link absolute stretch
 		color: $white;
 		display: flex;
 		flex-direction: column;
@@ -886,6 +898,31 @@ blockquote {
 			align-self: stretch;
 			height: 100%;
 		}
+
+		// ACF Align block / Align block text
+		&--align-center {
+			align-items: center;
+		}
+
+		&--align-end {
+			align-items: flex-end;
+		}
+
+		&--text-center {
+			text-align: center;
+		}
+
+		&--text-end {
+			text-align: right;
+		}
+
+		&_media {
+			position: relative;
+			flex-shrink: 0;
+			margin-bottom: 1.5em;
+			line-height: 0;
+		}
+
 		&.item-linked {
 			&:hover img {
 				transform: scale(1.07);
@@ -904,7 +941,7 @@ blockquote {
 			width: auto;
 			object-fit: contain;
 			object-position: center;
-			margin-bottom: 1.5em;
+			margin-bottom: 0;
 			flex-shrink: 0;
 			display: block;
 		}
@@ -917,6 +954,7 @@ blockquote {
 			flex-shrink: 0;
 		}
 		.ann__grid_title {
+			position: relative;
 			text-transform: uppercase;
 			margin-bottom: 0;
 			margin-top: 0;
@@ -927,6 +965,9 @@ blockquote {
 			max-width: 100%;
 			&.number-null {
 				margin-top: 0;
+			}
+			&.bottom-dots {
+				margin-bottom: 1.25em;
 			}
 			&.bottom-dots::after {
 				content: "........................";
@@ -989,12 +1030,74 @@ blockquote {
 		position: relative;
 	}
 }
+.ann__sct_grid_intro {
+	position: relative;
+	z-index: 2;
+	max-width: 40em;
+	margin: 0 0 2em;
+
+	@include media($tablet) {
+		margin-bottom: 2.5em;
+	}
+
+	> *:last-child {
+		margin-bottom: 0;
+	}
+
+	h2,
+	h3,
+	h4 {
+		margin-top: 1.25em;
+		margin-bottom: 0.75em;
+	}
+}
+
 .ann__image-grid {
 	z-index: 2;
 	&:not(.ann_grid_deco_border) img {
 		height: 78px;
 		max-width: 100%;
 		max-height: 78px;
+	}
+
+	// ACF Image size — scales media wrap (portrait + deco), not the whole cell
+	&--size-large,
+	&--size-medium,
+	&--size-small {
+		&.ann_grid_deco_border {
+			.ann__grid_item_media {
+				width: var(--grid-img-size, 100%);
+				max-width: var(--grid-img-size, 100%);
+			}
+
+			img {
+				display: block;
+				width: 100%;
+				height: auto;
+				max-width: 100%;
+				max-height: none;
+			}
+		}
+
+		&:not(.ann_grid_deco_border) img {
+			height: var(--grid-icon-size, 78px);
+			max-height: var(--grid-icon-size, 78px);
+		}
+	}
+
+	&--size-large {
+		--grid-img-size: 75%;
+		--grid-icon-size: 64px;
+	}
+
+	&--size-medium {
+		--grid-img-size: 50%;
+		--grid-icon-size: 48px;
+	}
+
+	&--size-small {
+		--grid-img-size: 33%;
+		--grid-icon-size: 36px;
 	}
 }
 svg.deco-border-svg {
@@ -1216,18 +1319,102 @@ svg.deco-border-svg {
 }
 .ann__sct_footer {
 	position: relative;
-	overflow: hidden;
+	overflow: hidden; // keep halo inside footer / page end
 	height: 100vh;
 	align-content: center;
 	justify-items: center;
+	row-gap: 0; // kill .ann__sct 2em gap — Stay in touch sits on the icons
 
 	.ann__contact_info {
+		position: relative;
+		z-index: 2;
 		display: grid;
-		z-index: 2;
-	}
-	.ann__social {
 		justify-items: center;
+		text-align: center;
+		margin-bottom: 1.5rem;
+
+		> *:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.ann__footer_social_halo_wrap {
+		--halo-size: 48rem;
+		--halo-min-h: 40rem;
+
+		position: relative;
 		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		max-width: 40rem;
+		// Halo may paint outside this box; footer overflow:hidden clips page bleed
+
+		&--has-halo {
+			padding: 4rem 1.5rem 5rem;
+			min-height: min(96vw, var(--halo-min-h));
+		}
+
+		// ACF Social halo size
+		&--size-xs {
+			--halo-size: 28rem;
+			--halo-min-h: 22rem;
+		}
+
+		&--size-sm {
+			--halo-size: 36rem;
+			--halo-min-h: 30rem;
+		}
+
+		&--size-md {
+			--halo-size: 44rem;
+			--halo-min-h: 36rem;
+		}
+
+		&--size-lg {
+			--halo-size: 52rem;
+			--halo-min-h: 42rem;
+		}
+
+		&--size-xl {
+			--halo-size: 64rem;
+			--halo-min-h: 52rem;
+			max-width: 48rem;
+		}
+	}
+
+	.ann__footer_social_halo {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: min(96vw, var(--halo-size));
+		height: auto;
+		aspect-ratio: 1 / 1;
+		object-fit: contain;
+		object-position: center;
+		max-width: none;
+		z-index: 0;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.ann__social_intro {
+		position: relative;
+		z-index: 1;
+		text-align: center;
+
+		> *:last-child {
+			margin-bottom: 0.35em;
+		}
+	}
+
+	.ann__social {
+		position: relative;
+		z-index: 1;
+		justify-items: center;
 		&.ann__social-list {
 			justify-items: baseline;
 			@include media($phablet) {
@@ -1254,31 +1441,36 @@ svg.deco-border-svg {
 	}
 	.background_image-wrap {
 		position: absolute;
-		top: 0;
-    left: -34vw;
-    width: 170vw;
-		height: 100%;
+		inset: 0;
 		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1;
-		@include media($laptop) {
-			left: 0;
-			width: 100vw;
+		width: 100% !important;
+		height: 100% !important;
+		max-width: none !important;
+		pointer-events: none;
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: cover;
+
+		// ACF background color sits on top of the image (use rgba for tint)
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background-color: var(--footer-bg-overlay, transparent);
+			pointer-events: none;
 		}
 	}
+
+	// Legacy <img> path (older markup) — force full bleed too
 	.background_image {
-		position: relative;
-		width: 100%;
-		@include media($phablet) {
-			width: 86%;
-			position: relative;
-			left: -22px;
-		}
-		@include media($laptop) {
-			width: 48%;
-		}
+		position: absolute !important;
+		inset: 0 !important;
+		left: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		max-width: none !important;
+		object-fit: cover !important;
+		object-position: center center !important;
 	}
 	.bottom_left_deco_graphic {
 		position: absolute;
@@ -1291,6 +1483,7 @@ svg.deco-border-svg {
 	.ann__gift_btn {
 		display: flex;
 		z-index: 2;
+		margin-top: 2em; // space after icons (replaces former row-gap)
 	}
 }
 .ann__sct_research {
@@ -1965,6 +2158,8 @@ svg.deco-border-svg {
 	width: 100%;
 	max-width: 15rem;
 	height: auto;
+	margin-left: auto;
+	margin-right: auto;
 	overflow: visible;
 	pointer-events: none;
 
@@ -3106,6 +3301,15 @@ svg.deco-border-svg {
 			@include media($laptop) {
 				padding-top: 2.5rem;
 				padding-bottom: 4em;
+			}
+
+			// Intro WYSIWYG sits flush under the split header
+			&--has-intro {
+				padding-top: 0;
+
+				@include media($laptop) {
+					padding-top: 0;
+				}
 			}
 		}
 	}
