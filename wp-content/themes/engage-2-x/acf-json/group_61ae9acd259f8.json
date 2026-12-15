@@ -3918,12 +3918,34 @@
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
-                                "width": "",
+                                "width": "50",
                                 "class": "",
                                 "id": ""
                             },
                             "default_value": "",
-                            "enable_opacity": 0,
+                            "enable_opacity": 1,
+                            "return_format": "array",
+                            "allow_in_bindings": 0,
+                            "custom_palette_source": "",
+                            "palette_colors": "",
+                            "show_color_wheel": true
+                        },
+                        {
+                            "key": "field_693f0a1b2c008",
+                            "label": "Button hover background",
+                            "name": "button_hover_color",
+                            "aria-label": "",
+                            "type": "color_picker",
+                            "instructions": "Background fill on hover (opacity supported).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "rgba(255, 255, 255, 0.12)",
+                            "enable_opacity": 1,
                             "return_format": "array",
                             "allow_in_bindings": 0,
                             "custom_palette_source": "",
@@ -5755,5 +5777,5 @@
     "enable_acf_abilities": true,
     "ai_description": "",
     "allow_ai_access": false,
-    "modified": 1797293400
+    "modified": 1797294209
 }

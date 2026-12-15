@@ -1534,8 +1534,14 @@ svg.deco-border-svg {
 		padding-top: 0.75rem;
 
 		.btn--ghost-square {
-			border-color: rgba(255, 255, 255, 0.85);
-			color: rgba(255, 255, 255, 0.95);
+			border-color: var(--btn-c, rgba(255, 255, 255, 0.85));
+			color: var(--btn-c, rgba(255, 255, 255, 0.95));
+			transition: background-color 0.2s ease;
+
+			&:hover,
+			&:focus {
+				background-color: var(--btn-h-bg, rgba(255, 255, 255, 0.12));
+			}
 		}
 	}
 

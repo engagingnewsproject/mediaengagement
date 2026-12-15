@@ -500,13 +500,17 @@
 								</p>
 							</div>
 							{% if main.button_text %}
-								{% set red = main.button_color.red ~ ', ' %}
-								{% set green = main.button_color.green ~ ', ' %}
-								{% set blue = main.button_color.blue %}
-								{% set alpha = main.button_color.alpha %}
-								{% set btn_color = red ~ green ~ blue %}
+								{% set btn_color = main.button_color.red ~ ', ' ~ main.button_color.green ~ ', ' ~ main.button_color.blue %}
+								{% set btn_alpha = main.button_color.alpha %}
+								{% set btn_hover_bg = main.button_hover_color ? (main.button_hover_color.red ~ ', ' ~ main.button_hover_color.green ~ ', ' ~ main.button_hover_color.blue) : '255, 255, 255' %}
+								{% set btn_hover_bg_alpha = main.button_hover_color.alpha is defined ? main.button_hover_color.alpha : 0.12 %}
 								<div class="ann__landing_network_cta">
-									<a class="btn btn--ghost btn--ghost-square" style="border-color: rgba({{ btn_color }}, {{ alpha }}); color: rgba({{ btn_color }}, {{ alpha }});" href="{{ main.button_url }}" {% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ main.button_text }}</a>
+									<a
+										class="btn btn--ghost btn--ghost-square"
+										style="--btn-c: rgba({{ btn_color }}, {{ btn_alpha }}); --btn-h-bg: rgba({{ btn_hover_bg }}, {{ btn_hover_bg_alpha }}); border-color: var(--btn-c); color: var(--btn-c);"
+										href="{{ main.button_url }}"
+										{% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+									>{{ main.button_text }}</a>
 								</div>
 							{% endif %}
 						</div>
@@ -760,11 +764,10 @@
 						</div>
 
 						{% if main.button_text %}
-						{% set red = main.button_color.red ~ ', ' %}
-						{% set green = main.button_color.green ~ ', ' %}
-						{% set blue = main.button_color.blue %}
-						{% set alpha = main.button_color.alpha %}
-						{% set btn_color = red ~ green ~ blue %}
+						{% set btn_color = main.button_color.red ~ ', ' ~ main.button_color.green ~ ', ' ~ main.button_color.blue %}
+						{% set btn_alpha = main.button_color.alpha %}
+						{% set btn_hover_bg = main.button_hover_color ? (main.button_hover_color.red ~ ', ' ~ main.button_hover_color.green ~ ', ' ~ main.button_hover_color.blue) : btn_color %}
+						{% set btn_hover_bg_alpha = main.button_hover_color.alpha is defined ? main.button_hover_color.alpha : 0.1 %}
 							<div class="button-container">
 								{% if main.landing_logo_image and main.landing_animation == 'arrows' %}
 									<img  src="{{ get_image(main.landing_logo_image).src('medium') }}"
@@ -774,11 +777,12 @@
 											class="ann__landing_logo ann__landing_fade_in_and_up_delay_3"
 											loading="eager" />
 								{% endif %}
-								<a class="btn btn--ghost btn--ghost-square" style="border-color: rgba({{ btn_color }}, {{ alpha }}); color: rgba({{ btn_color }}, {{ alpha }});" href="{{ main.button_url }}" {% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ main.button_text }}</a>
+								<a class="btn btn--ghost btn--ghost-square" style="--btn-c: rgba({{ btn_color }}, {{ btn_alpha }}); --btn-h-bg: rgba({{ btn_hover_bg }}, {{ btn_hover_bg_alpha }}); border-color: var(--btn-c); color: var(--btn-c);" href="{{ main.button_url }}" {% if main.button_external %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ main.button_text }}</a>
 							</div>
 							<style>
-								.btn--ghost-square:hover {
-									background-color: rgba({{ btn_color}}, 0.1);
+								.ann__landing .btn--ghost-square:hover,
+								.ann__landing .btn--ghost-square:focus {
+									background-color: var(--btn-h-bg);
 								}
 							</style>
 						{% endif %}
