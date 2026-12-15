@@ -463,12 +463,12 @@
 <script id="tmpl-nf-drawer-content-edit-field-setting-group" type="text/template">
     <section class="nf-settings">
         {{{ data.renderLabel() }}}
-        <span class="nf-field-settings"></span>
+        <span class="nf-field-settings" id="nf-setting-group-{{{ data.id }}}-settings"></span>
     </section>
 </script>
 
 <script id="tmpl-nf-drawer-content-edit-setting-group-label" type="text/template">
-    <h3 class="toggle" data-testid="nf-drawer-section-{{{ data.id }}}"><span class="dashicons dashicons-arrow-{{{ data.renderArrowDir() }}}"></span>{{{ data.label }}}</h3>
+    <h3><button type="button" class="toggle" data-testid="nf-drawer-section-{{{ data.id }}}" aria-expanded="{{{ data.renderExpanded() }}}" aria-controls="nf-setting-group-{{{ data.id }}}-settings"><span class="dashicons dashicons-arrow-{{{ data.renderArrowDir() }}}"></span>{{{ data.label }}}</button></h3>
 </script>
 
 <script id="tmpl-nf-drawer-staged-field" type="text/template">

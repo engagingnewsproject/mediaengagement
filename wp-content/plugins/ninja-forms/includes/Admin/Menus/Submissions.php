@@ -261,7 +261,8 @@ final class NF_Admin_Menus_Submissions extends NF_Abstracts_Submenu
         // Bail if we aren't in our submission custom post type.
         if ( $typenow != 'nf_sub' ) return false;
 
-        $forms = Ninja_Forms()->form()->get_forms();
+        // The form filter lists form ids and titles only (issue #7485).
+        $forms = Ninja_Forms()->form()->get_form_list();
 
         $form_options = array();
         foreach( $forms as $form ){
@@ -620,8 +621,9 @@ final class NF_Admin_Menus_Submissions extends NF_Abstracts_Submenu
                 wp_enqueue_script( 'ninja_forms_admin_submissions_actions' );
                 wp_set_script_translations( "ninja_forms_admin_submissions_actions", "ninja-forms", Ninja_Forms::$dir . 'lang' );
 
-                //Get all forms, to base form selector on.
-                $forms = Ninja_Forms()->form()->get_forms();
+                //Get all forms, to base form selector on. Only their ids
+                //are read here (issue #7485).
+                $forms = Ninja_Forms()->form()->get_form_list();
                 if (!empty($forms)) {
                     foreach ($forms as $form) {
                         $actions = Ninja_Forms()->form( $form->get_id() )->get_actions();
@@ -737,8 +739,9 @@ final class NF_Admin_Menus_Submissions extends NF_Abstracts_Submenu
                     Ninja_Forms::VERSION
                 );
 
-                //Get all forms, to base form selector on.
-                $forms = Ninja_Forms()->form()->get_forms();
+                //Get all forms, to base form selector on. Only their ids
+                //are read here (issue #7485).
+                $forms = Ninja_Forms()->form()->get_form_list();
                 if (!empty($forms)) {
                     foreach ($forms as $form) {
                         $actions = Ninja_Forms()->form( $form->get_id() )->get_actions();

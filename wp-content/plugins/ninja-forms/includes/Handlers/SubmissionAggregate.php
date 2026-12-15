@@ -262,6 +262,46 @@ class SubmissionAggregate
 
 
     /**
+     * Express each fieldset child's id under the fieldset's current id
+     *
+     * Same rule as NF_Handlers_FieldsetRepeater::normalizeFieldsetFieldIds(),
+     * kept here so the aggregate does not depend on the plugin singleton: a
+     * child stored as {otherParentId}.{n} becomes {fieldsetId}.{n}, matching
+     * the ids its submitted answers carry. Children whose id has no parent part
+     * are left as-is. Nothing is written back to the form.
+     *
+     * @see https://github.com/Saturday-Drive/ninja-forms/issues/8396
+     *
+     * @param string $fieldsetId Current id of the Repeatable Fieldset field
+     * @param mixed $fieldsetFields The fieldset's 'fields' setting
+     * @return mixed
+     */
+    protected function normalizeFieldsetFieldIds(string $fieldsetId, $fieldsetFields)
+    {
+        if ('' === $fieldsetId || !is_array($fieldsetFields)) {
+            return $fieldsetFields;
+        }
+
+        foreach ($fieldsetFields as $index => $field) {
+            if (!is_array($field) || !isset($field['id'])) {
+                continue;
+            }
+
+            $parts = explode('.', (string) $field['id']);
+
+            if (!isset($parts[1])) {
+                continue;
+            }
+
+            $childNumber = explode('_', $parts[1])[0];
+
+            $fieldsetFields[$index]['id'] = $fieldsetId . '.' . $childNumber;
+        }
+
+        return $fieldsetFields;
+    }
+
+    /**
      * Construct field definition collection from formId
      *
      * @param string $formId
@@ -311,7 +351,16 @@ class SubmissionAggregate
                 // The submissions screens read their control's choices from the
                 // field settings, so the resolved options travel with them.
                 $fieldSettings['options'] = $fieldOptionDefinition;
-                $fieldsetRepeaterFields = $nfField->get_setting('fields',[]);
+
+                // A fieldset's children are paired with its submitted answers by
+                // id, and answers always carry the fieldset's current id. Express
+                // children stored under another parent's id the same way, so the
+                // submissions screens and exports keep those answers. #8396
+                $fieldsetRepeaterFields = $this->normalizeFieldsetFieldIds((string) $id, $nfField->get_setting('fields',[]));
+
+                if (isset($fieldSettings['fields']) && is_array($fieldSettings['fields'])) {
+                    $fieldSettings['fields'] = $this->normalizeFieldsetFieldIds((string) $id, $fieldSettings['fields']);
+                }
 
                 // Each field's choices are its own: start empty every time, or a
                 // field inherits the choices of the field before it. #7869

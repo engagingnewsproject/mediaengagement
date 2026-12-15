@@ -159,6 +159,15 @@ final class NF_Admin_Menus_Forms extends NF_Abstracts_Menu
 
             delete_user_option( get_current_user_id(), 'nf_form_preview_' . $form_id );
 
+            // Sweep this user's previews of new forms abandoned before their first save (#7904).
+            global $wpdb;
+            $wpdb->query( $wpdb->prepare(
+                "DELETE FROM {$wpdb->usermeta} WHERE user_id = %d AND meta_key LIKE %s",
+                get_current_user_id(),
+                $wpdb->esc_like( $wpdb->get_blog_prefix() . 'nf_form_preview_tmp-' ) . '%'
+            ) );
+            wp_cache_delete( get_current_user_id(), 'user_meta' );
+
             if( ! isset( $_GET[ 'ajax' ] ) ) {
                 $this->_localize_form_data( $form_id );
 

@@ -40,7 +40,8 @@ class NF_Database_Migrations_Fields extends NF_Abstracts_Migration
             `default_value` longtext,
             `label_pos` varchar(15),
             `personally_identifiable` bit,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`),
+            KEY `parent_id` (`parent_id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );

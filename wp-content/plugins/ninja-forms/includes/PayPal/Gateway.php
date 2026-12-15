@@ -674,6 +674,15 @@ final class NF_PayPal_Gateway extends NF_Abstracts_PaymentGateway
      * server. Hooked on ninja_forms_submit_data, which runs before the Save
      * action and before any gateway code.
      *
+     * Each key is compared in the form it will be stored under, not as it
+     * was sent. WordPress unslashes a meta key when it writes it, so a key
+     * with a backslash anywhere in it (paypal\_status) is saved as the
+     * gateway's own. MySQL compares meta keys without regard to case, so an
+     * upper-case spelling (PAYPAL_STATUS) would take in the gateway's later
+     * writes while every reader of paypal_status found nothing.
+     *
+     * @since 3.16.3 Keys are compared unslashed and case-insensitively (#8439).
+     *
      * @param array $form_data The submitted form data.
      * @return array The same, without any paypal_* or nf_paypal_order extra.
      */
@@ -684,7 +693,9 @@ final class NF_PayPal_Gateway extends NF_Abstracts_PaymentGateway
         }
 
         foreach ( array_keys( $form_data[ 'extra' ] ) as $key ) {
-            if ( 'nf_paypal_order' === $key || 0 === strpos( (string) $key, 'paypal_' ) ) {
+            $stored = strtolower( wp_unslash( (string) $key ) );
+
+            if ( 'nf_paypal_order' === $stored || 0 === strpos( $stored, 'paypal_' ) ) {
                 unset( $form_data[ 'extra' ][ $key ] );
             }
         }

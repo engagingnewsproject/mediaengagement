@@ -111,9 +111,13 @@ class NF_Admin_Processes_ChunkPublish extends NF_Abstracts_BatchProcess
         }
 
         $form_data = json_decode( $build, ARRAY_A );
+        // A new form's preview was stored under its temporary id (#7904).
+        $form_tmp_id = false;
+
         // Start copied code.
         if( is_string( $form_data[ 'id' ] ) ) {
             $tmp_id = $form_data[ 'id' ];
+            $form_tmp_id = $tmp_id;
             $form = Ninja_Forms()->form()->get();
             $form->save();
             $form_data[ 'id' ] = $form->get_id();
@@ -213,6 +217,9 @@ class NF_Admin_Processes_ChunkPublish extends NF_Abstracts_BatchProcess
             }
         }
 
+        if( $form_tmp_id ) {
+            delete_user_option( get_current_user_id(), 'nf_form_preview_' . $form_tmp_id );
+        }
         delete_user_option( get_current_user_id(), 'nf_form_preview_' . $form_data['id'] );
         WPN_Helper::update_nf_cache( $form_data[ 'id' ], $form_data );
 

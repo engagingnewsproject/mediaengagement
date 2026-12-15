@@ -99,8 +99,16 @@ final class WP_Session extends Recursive_ArrayAccess implements Iterator, Counta
             // Update the session expiration if we're past the variant time
             if ( time() > $this->exp_variant ) {
                 $this->set_expiration();
-                delete_option( "_wp_session_expires_{$this->session_id}" );
-                add_option( "_wp_session_expires_{$this->session_id}", $this->expires, '', 'no' );
+
+                /*
+                 * One write, never a delete followed by an add. A request that died
+                 * between those two statements left the payload row with no expiry
+                 * row at all, and garbage collection finds its work by scanning the
+                 * expiry rows, so the payload was stranded for the life of the site.
+                 *
+                 * @see https://github.com/Saturday-Drive/ninja-forms/issues/8158
+                 */
+                update_option( "_wp_session_expires_{$this->session_id}", $this->expires, false );
             }
         } else {
             $this->session_id = $this->generate_id();
@@ -192,8 +200,16 @@ final class WP_Session extends Recursive_ArrayAccess implements Iterator, Counta
         // Only write the collection to the DB if it's changed.
         if ( $this->dirty ) {
             if ( false === get_option( $option_key ) ) {
-                add_option( "_wp_session_{$this->session_id}", $this->container, '', 'no' );
+                /*
+                 * Expiry row first. Interrupted after this statement the site holds an
+                 * expiry row with no payload, which garbage collection removes safely.
+                 * Interrupted the other way round the payload row has no expiry
+                 * partner and nothing can ever see it again.
+                 *
+                 * @see https://github.com/Saturday-Drive/ninja-forms/issues/8158
+                 */
                 add_option( "_wp_session_expires_{$this->session_id}", $this->expires, '', 'no' );
+                add_option( "_wp_session_{$this->session_id}", $this->container, '', 'no' );
             } else {
                 delete_option( "_wp_session_{$this->session_id}" );
                 add_option( "_wp_session_{$this->session_id}", $this->container, '', 'no' );

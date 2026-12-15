@@ -103,6 +103,38 @@ document.addEventListener("DOMContentLoaded", function() {
   tiles.forEach(tile => {
     tileObserver.observe(tile);
   });
+
+  // Annual report: circuits + network hero fire near the viewport edge
+  const earlyDrawObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-drawn');
+        earlyDrawObserver.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.ann__ri-bottom-deco-wrap, .ann__landing_network').forEach((el) => {
+    earlyDrawObserver.observe(el);
+  });
+
+  // Section split headers: wait until further into the viewport so the slide is visible
+  const splitHeaderObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-drawn');
+        splitHeaderObserver.unobserve(entry.target);
+      }
+    });
+  }, {
+    root: null,
+    rootMargin: '0px 0px -38% 0px',
+    threshold: 0.15
+  });
+
+  document.querySelectorAll('.ann__split-header').forEach((el) => {
+    splitHeaderObserver.observe(el);
+  });
 });
 
 

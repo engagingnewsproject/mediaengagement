@@ -558,6 +558,20 @@ class NF_Routes_Submissions extends NF_Abstracts_Routes
             return new WP_Error( 'malformed_request', __('This request is missing data', 'ninja-forms') );
         }
 
+        /*
+         * Flatten the Action's settings to arrays beneath the top level. The body
+         * decodes into nested stdClass objects, but merge-tag replacement only
+         * recurses into arrays and calls preg_match_all() on anything else, which
+         * is fatal for an Action carrying conditions. Every other path into these
+         * filters supplies arrays. The top level stays an object because this
+         * method and process_merge_tags() address it by property.
+         *
+         * @see https://github.com/Saturday-Drive/ninja-forms/issues/8252
+         */
+        if ( isset( $data->action_settings ) ) {
+            $data->action_settings = (object) $this->to_array_deep( $data->action_settings );
+        }
+
         $formSettings = Ninja_Forms()->form($data->formID)->get_settings();
 
 
@@ -609,6 +623,60 @@ class NF_Routes_Submissions extends NF_Abstracts_Routes
 
         //Process Merge tags (calculations will be processed inside this method)
         $action_settings = $this->process_merge_tags( $data->action_settings, $data->formID, $sub, $data_send, $formSettings );
+
+        /*
+         * Give add-ons the same opportunity to disable this Action that an ordinary
+         * submission does. Without this filter Conditional Logic never evaluates an
+         * Email Action's conditions on retrigger, so a stored submission that fails
+         * those conditions is emailed anyway.
+         *
+         * @see https://github.com/Saturday-Drive/ninja-forms-conditional-logic/issues/392
+         */
+        $action_label = isset( $action_settings->label ) ? $action_settings->label
+            : ( isset( $action_settings['label'] ) ? $action_settings['label'] : '' );
+
+        $retrigger_actions = [
+            [
+                'id'       => isset( $data->action_settings->id ) ? $data->action_settings->id : 0,
+                'settings' => $this->to_array_deep( $action_settings ),
+            ],
+        ];
+
+        //Whether the Action was switched on in the builder, read before any listener
+        //sees it. An Action that arrives switched off was not stopped by its
+        //conditions, and must not be reported as though it were.
+        $was_active = empty( $retrigger_actions[0]['settings']['active'] ) ? false : true;
+
+        $retrigger_actions = apply_filters( 'ninja_forms_submission_actions', $retrigger_actions, $data_send, $data_send );
+
+        $filtered_action = isset( $retrigger_actions[0] ) ? $retrigger_actions[0] : null;
+
+        if ( is_array( $filtered_action ) && isset( $filtered_action['settings'] ) ) {
+            $action_settings = $filtered_action['settings'];
+        }
+
+        $is_active = ! is_array( $filtered_action )
+            || ! isset( $filtered_action['settings']['active'] )
+            || ! empty( $filtered_action['settings']['active'] );
+
+        if ( ! $is_active ) {
+            $stopped_by_conditions = $was_active;
+
+            return [
+                'sent'              => false,
+                'skipped'           => true,
+                //A listener - Conditional Logic, in practice - turned this Action off
+                //for this submission, or the Action was already switched off in the
+                //builder. The two read very differently to the person resending.
+                'reason'            => $stopped_by_conditions ? 'conditions_not_met' : 'action_inactive',
+                'action_label'      => $action_label,
+                'condition_summary' => $stopped_by_conditions
+                    ? $this->describe_action_condition( $filtered_action, $data_send )
+                    : '',
+                'submission'        => $sub->get_seq_num(),
+            ];
+        }
+
         //Process Email Action
         $email_action = new NF_Actions_Email();
         $result = $email_action->process( (array) $action_settings, $data->formID, $data_send );
@@ -618,6 +686,116 @@ class NF_Routes_Submissions extends NF_Abstracts_Routes
         
         return $return;
         
+    }
+
+    /**
+     * Describe an Action's condition in plain language, when it can be stated plainly.
+     *
+     * Only a single-clause rule is summarised; a compound rule returns an empty
+     * string so the caller can fall back to a generic message rather than
+     * presenting a half-described condition.
+     *
+     * @since 3.16.3
+     * @param array|null $action
+     * @param array      $form_data
+     * @return string
+     */
+    protected function describe_action_condition( $action, $form_data ) {
+        if ( ! is_array( $action ) || empty( $action['settings']['conditions']['when'] ) ) {
+            return '';
+        }
+
+        $when = $action['settings']['conditions']['when'];
+
+        if ( ! is_array( $when ) || 1 !== count( $when ) ) {
+            return '';
+        }
+
+        $clause = reset( $when );
+
+        if ( ! is_array( $clause ) || empty( $clause['key'] ) ) {
+            return '';
+        }
+
+        $label = $this->find_field_label( $clause['key'], $form_data );
+
+        $comparators = [
+            'equal'        => __( 'is', 'ninja-forms' ),
+            'notequal'     => __( 'is not', 'ninja-forms' ),
+            'contains'     => __( 'contains', 'ninja-forms' ),
+            'greater'      => __( 'is greater than', 'ninja-forms' ),
+            'less'         => __( 'is less than', 'ninja-forms' ),
+            'greaterequal' => __( 'is greater than or equal to', 'ninja-forms' ),
+            'lessequal'    => __( 'is less than or equal to', 'ninja-forms' ),
+        ];
+
+        $comparator = isset( $clause['comparator'], $comparators[ $clause['comparator'] ] )
+            ? $comparators[ $clause['comparator'] ]
+            : __( 'matches', 'ninja-forms' );
+
+        $value = isset( $clause['value'] ) && is_scalar( $clause['value'] ) ? (string) $clause['value'] : '';
+
+        return trim( sprintf( '%1$s %2$s %3$s', $label, $comparator, $value ) );
+    }
+
+    /**
+     * Find a field's label by its key, for display in a message.
+     *
+     * Resolved from the numerically keyed field list rather than
+     * $form_data['fields_by_key']: that map is also written under non-numeric
+     * submission meta keys, whose entries carry no field settings. Falls back to
+     * the key itself so a message always names something.
+     *
+     * @since 3.16.3
+     * @param string $key
+     * @param array  $form_data
+     * @return string
+     */
+    protected function find_field_label( $key, $form_data ) {
+        if ( ! empty( $form_data['fields'] ) && is_array( $form_data['fields'] ) ) {
+            foreach ( $form_data['fields'] as $field ) {
+                if ( ! is_array( $field ) ) {
+                    continue;
+                }
+
+                if ( isset( $field['key'], $field['label'] ) && $field['key'] === $key && '' !== $field['label'] ) {
+                    return $field['label'];
+                }
+            }
+        }
+
+        if ( ! empty( $form_data['fields_by_key'][ $key ]['label'] ) ) {
+            return $form_data['fields_by_key'][ $key ]['label'];
+        }
+
+        return $key;
+    }
+
+    /**
+     * Recursively convert decoded request data into arrays.
+     *
+     * The retrigger route decodes its request body into objects, but add-ons
+     * listening on ninja_forms_submission_actions are handed plain arrays on
+     * every other code path and index into them directly. A shallow (array)
+     * cast leaves nested settings - notably an Action's conditions - as
+     * stdClass, which is fatal for those listeners.
+     *
+     * @since 3.16.3
+     * @param mixed $value
+     * @return mixed
+     */
+    protected function to_array_deep( $value ) {
+        if ( is_object( $value ) ) {
+            $value = get_object_vars( $value );
+        }
+
+        if ( is_array( $value ) ) {
+            foreach ( $value as $key => $item ) {
+                $value[ $key ] = $this->to_array_deep( $item );
+            }
+        }
+
+        return $value;
     }
 
     /**
@@ -743,8 +921,8 @@ class NF_Routes_Submissions extends NF_Abstracts_Routes
                 // Scrub unmerged tags (ie deleted/non-existent fields/calcs, etc).
                 $eq = preg_replace( '/{([a-zA-Z0-9]|:|_|-)*}/', 0, $eq);
 
-                // PHP doesn't evaluate empty strings to numbers. Check for decimal place string
-                $dec = ( isset( $calc['dec'] ) && '' != $calc['dec'] ) ? $calc['dec'] : 2;
+                // Empty, whitespace or non-number Decimal Places means the default of 2 (#8157).
+                $dec = NF_MergeTags_Calcs::get_decimal_places( isset( $calc['dec'] ) ? $calc['dec'] : '' );
 
                 // Initialize calc merge tags with processed equation
                 $calcs_merge_tags->set_merge_tags(

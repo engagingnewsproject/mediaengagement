@@ -1129,4 +1129,89 @@ final class NF_Database_Models_Form extends NF_Abstracts_Model
         return apply_filters( 'ninja_forms_upgrade_field', $field );
     }
 
+    /**
+     * Get Form List
+     *
+     * Every form on the site as a Form Model, carrying only the settings the
+     * admin form lists display: `title` and `created_at`.
+     *
+     * The admin screens that list form names -- the "Append a Form" metabox,
+     * the Ninja Forms widget, and the Settings, Import/Export and Submissions
+     * screens -- used to fetch every form and then ask each one for its title, and
+     * answering that question loads that form's entire settings set. The cost
+     * of drawing a list of names therefore grew with the number of forms on
+     * the site (issue #7485). This reads the listed settings for every form
+     * in a fixed number of queries instead.
+     *
+     * The returned models are deliberately marked uncached, so asking one of
+     * them for any setting other than the two loaded here still reads that
+     * form's settings from the database and returns the same value as before.
+     *
+     * @since 3.16.3
+     *
+     * @return array Array of NF_Database_Models_Form, keyed numerically.
+     */
+    public static function get_form_list()
+    {
+        global $wpdb;
+
+        $rows = $wpdb->get_results(
+            "SELECT `id`, `title`, `created_at` FROM `{$wpdb->prefix}nf3_forms`",
+            ARRAY_A
+        );
+
+        if( empty( $rows ) ) return array();
+
+        $forms = array();
+        $ids   = array();
+
+        foreach( $rows as $row ){
+
+            $form_id = absint( $row[ 'id' ] );
+            if( ! $form_id ) continue;
+
+            $ids[] = $form_id;
+
+            $form = new self( $wpdb, $form_id );
+
+            $form->update_settings( array(
+                'title'      => $row[ 'title' ],
+                'created_at' => $row[ 'created_at' ],
+            ) );
+
+            // Any setting other than the two above is still read on demand.
+            $form->cache( FALSE );
+
+            $forms[ $form_id ] = $form;
+        }
+
+        /*
+         * Forms saved before the 3.4 columns existed carry their title only in
+         * the meta table, and an empty column title has always been overridden
+         * by the meta value. One query covers every such form.
+         */
+        $meta = $wpdb->get_results(
+            "SELECT `parent_id`, `value` FROM `{$wpdb->prefix}nf3_form_meta`
+             WHERE `key` = 'title' AND `parent_id` IN (" . implode( ',', $ids ) . ")",
+            ARRAY_A
+        );
+
+        if( ! empty( $meta ) ){
+
+            foreach( $meta as $row ){
+
+                $form_id = absint( $row[ 'parent_id' ] );
+
+                if( ! isset( $forms[ $form_id ] ) ) continue;
+
+                // Matches the column-then-meta precedence of get_settings().
+                if( NULL != $forms[ $form_id ]->get_setting( 'title' ) ) continue;
+
+                $forms[ $form_id ]->update_setting( 'title', $row[ 'value' ] );
+            }
+        }
+
+        return array_values( $forms );
+    }
+
 } // End NF_Database_Models_Form

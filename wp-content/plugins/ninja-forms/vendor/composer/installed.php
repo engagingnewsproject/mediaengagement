@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'saturday-drive/ninja-forms',
-        'pretty_version' => 'dev-91c8f7af010e0a7f45cca8055c61c36226e8e72b',
-        'version' => 'dev-91c8f7af010e0a7f45cca8055c61c36226e8e72b',
-        'reference' => '91c8f7af010e0a7f45cca8055c61c36226e8e72b',
+        'pretty_version' => 'dev-0a09abb636c4174b079bebe55a8158973f9e1f35',
+        'version' => 'dev-0a09abb636c4174b079bebe55a8158973f9e1f35',
+        'reference' => '0a09abb636c4174b079bebe55a8158973f9e1f35',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'saturday-drive/ninja-forms' => array(
-            'pretty_version' => 'dev-91c8f7af010e0a7f45cca8055c61c36226e8e72b',
-            'version' => 'dev-91c8f7af010e0a7f45cca8055c61c36226e8e72b',
-            'reference' => '91c8f7af010e0a7f45cca8055c61c36226e8e72b',
+            'pretty_version' => 'dev-0a09abb636c4174b079bebe55a8158973f9e1f35',
+            'version' => 'dev-0a09abb636c4174b079bebe55a8158973f9e1f35',
+            'reference' => '0a09abb636c4174b079bebe55a8158973f9e1f35',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

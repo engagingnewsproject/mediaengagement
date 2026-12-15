@@ -998,7 +998,18 @@ class NF_Display_Render
         }
 
         if( $is_preview || in_array( $form_id, self::$form_uses_rte ) ) {
-            if( $is_preview || in_array( $form_id, self::$form_uses_textarea_media ) ) {
+            if( ( $is_preview || in_array( $form_id, self::$form_uses_textarea_media ) )
+                && ! wp_is_rest_endpoint() ) {
+                /*
+                 * wp_enqueue_media() runs at most once per request, and the flag
+                 * it sets is global. The block editor renders the edited post's
+                 * content through the REST API while it builds its screen, then
+                 * deliberately discards every asset that render enqueued - but it
+                 * cannot discard the flag. Spending the flag there leaves the
+                 * editor's own call with nothing to do, so its media library
+                 * arrives without a stylesheet. The REST render outputs no assets
+                 * anyway, so skipping it costs nothing. See issue #7548.
+                 */
                 wp_enqueue_media();
             }
 
@@ -1303,7 +1314,9 @@ class NF_Display_Render
             return $desc_text;
         }
 
-        $resolved = apply_filters( 'ninja_forms_merge_tags', $masked );
+        // A Description is rendered as markup, so substituted values are
+        // filtered for HTML; the authored text around them is left alone.
+        $resolved = NF_Abstracts_MergeTags::replace_in_html( $masked );
 
         if ( ! is_string( $resolved ) ) {
             return $desc_text;

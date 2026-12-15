@@ -561,7 +561,7 @@ blockquote {
 			}
 		}
 		&_grid {
-			row-gap: 4em;
+			row-gap: 2em;
 			&_pt {
 				padding-top: $spacer;
 				@include media($tablet) {
@@ -628,6 +628,17 @@ blockquote {
 					margin: 2em auto;
 				}
       }
+
+			// Bottom circuit: parent `> div` forces column flex, which left-aligns
+			// a max-width SVG — keep row + center so it sits under the copy.
+			.ann__sct_parallax__container > .ann__ri-bottom-deco-wrap {
+				flex-direction: row;
+				justify-content: center;
+				align-items: center;
+				width: 100%;
+				margin-left: 0;
+				margin-right: 0;
+			}
       
       .ann__sct_parallax__container > h1 > p {
         margin-bottom: 0;
@@ -875,6 +886,7 @@ blockquote {
 		padding: 0;
 	}
 	.ann__grid_item {
+		position: relative; // contain .tile__link absolute stretch
 		color: $white;
 		display: flex;
 		flex-direction: column;
@@ -886,6 +898,31 @@ blockquote {
 			align-self: stretch;
 			height: 100%;
 		}
+
+		// ACF Align block / Align block text
+		&--align-center {
+			align-items: center;
+		}
+
+		&--align-end {
+			align-items: flex-end;
+		}
+
+		&--text-center {
+			text-align: center;
+		}
+
+		&--text-end {
+			text-align: right;
+		}
+
+		&_media {
+			position: relative;
+			flex-shrink: 0;
+			margin-bottom: 1.5em;
+			line-height: 0;
+		}
+
 		&.item-linked {
 			&:hover img {
 				transform: scale(1.07);
@@ -904,7 +941,7 @@ blockquote {
 			width: auto;
 			object-fit: contain;
 			object-position: center;
-			margin-bottom: 1.5em;
+			margin-bottom: 0;
 			flex-shrink: 0;
 			display: block;
 		}
@@ -917,6 +954,7 @@ blockquote {
 			flex-shrink: 0;
 		}
 		.ann__grid_title {
+			position: relative;
 			text-transform: uppercase;
 			margin-bottom: 0;
 			margin-top: 0;
@@ -927,6 +965,9 @@ blockquote {
 			max-width: 100%;
 			&.number-null {
 				margin-top: 0;
+			}
+			&.bottom-dots {
+				margin-bottom: 1.25em;
 			}
 			&.bottom-dots::after {
 				content: "........................";
@@ -989,12 +1030,74 @@ blockquote {
 		position: relative;
 	}
 }
+.ann__sct_grid_intro {
+	position: relative;
+	z-index: 2;
+	max-width: 40em;
+	margin: 0 0 2em;
+
+	@include media($tablet) {
+		margin-bottom: 2.5em;
+	}
+
+	> *:last-child {
+		margin-bottom: 0;
+	}
+
+	h2,
+	h3,
+	h4 {
+		margin-top: 1.25em;
+		margin-bottom: 0.75em;
+	}
+}
+
 .ann__image-grid {
 	z-index: 2;
 	&:not(.ann_grid_deco_border) img {
 		height: 78px;
 		max-width: 100%;
 		max-height: 78px;
+	}
+
+	// ACF Image size — scales media wrap (portrait + deco), not the whole cell
+	&--size-large,
+	&--size-medium,
+	&--size-small {
+		&.ann_grid_deco_border {
+			.ann__grid_item_media {
+				width: var(--grid-img-size, 100%);
+				max-width: var(--grid-img-size, 100%);
+			}
+
+			img {
+				display: block;
+				width: 100%;
+				height: auto;
+				max-width: 100%;
+				max-height: none;
+			}
+		}
+
+		&:not(.ann_grid_deco_border) img {
+			height: var(--grid-icon-size, 78px);
+			max-height: var(--grid-icon-size, 78px);
+		}
+	}
+
+	&--size-large {
+		--grid-img-size: 75%;
+		--grid-icon-size: 64px;
+	}
+
+	&--size-medium {
+		--grid-img-size: 50%;
+		--grid-icon-size: 48px;
+	}
+
+	&--size-small {
+		--grid-img-size: 33%;
+		--grid-icon-size: 36px;
 	}
 }
 svg.deco-border-svg {
@@ -1216,18 +1319,102 @@ svg.deco-border-svg {
 }
 .ann__sct_footer {
 	position: relative;
-	overflow: hidden;
+	overflow: hidden; // keep halo inside footer / page end
 	height: 100vh;
 	align-content: center;
 	justify-items: center;
+	row-gap: 0; // kill .ann__sct 2em gap — Stay in touch sits on the icons
 
 	.ann__contact_info {
+		position: relative;
+		z-index: 2;
 		display: grid;
-		z-index: 2;
-	}
-	.ann__social {
 		justify-items: center;
+		text-align: center;
+		margin-bottom: 1.5rem;
+
+		> *:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.ann__footer_social_halo_wrap {
+		--halo-size: 48rem;
+		--halo-min-h: 40rem;
+
+		position: relative;
 		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		max-width: 40rem;
+		// Halo may paint outside this box; footer overflow:hidden clips page bleed
+
+		&--has-halo {
+			padding: 4rem 1.5rem 5rem;
+			min-height: min(96vw, var(--halo-min-h));
+		}
+
+		// ACF Social halo size
+		&--size-xs {
+			--halo-size: 28rem;
+			--halo-min-h: 22rem;
+		}
+
+		&--size-sm {
+			--halo-size: 36rem;
+			--halo-min-h: 30rem;
+		}
+
+		&--size-md {
+			--halo-size: 44rem;
+			--halo-min-h: 36rem;
+		}
+
+		&--size-lg {
+			--halo-size: 52rem;
+			--halo-min-h: 42rem;
+		}
+
+		&--size-xl {
+			--halo-size: 64rem;
+			--halo-min-h: 52rem;
+			max-width: 48rem;
+		}
+	}
+
+	.ann__footer_social_halo {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: min(96vw, var(--halo-size));
+		height: auto;
+		aspect-ratio: 1 / 1;
+		object-fit: contain;
+		object-position: center;
+		max-width: none;
+		z-index: 0;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.ann__social_intro {
+		position: relative;
+		z-index: 1;
+		text-align: center;
+
+		> *:last-child {
+			margin-bottom: 0.35em;
+		}
+	}
+
+	.ann__social {
+		position: relative;
+		z-index: 1;
+		justify-items: center;
 		&.ann__social-list {
 			justify-items: baseline;
 			@include media($phablet) {
@@ -1254,31 +1441,36 @@ svg.deco-border-svg {
 	}
 	.background_image-wrap {
 		position: absolute;
-		top: 0;
-    left: -34vw;
-    width: 170vw;
-		height: 100%;
+		inset: 0;
 		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1;
-		@include media($laptop) {
-			left: 0;
-			width: 100vw;
+		width: 100% !important;
+		height: 100% !important;
+		max-width: none !important;
+		pointer-events: none;
+		background-repeat: no-repeat;
+		background-position: center center;
+		background-size: cover;
+
+		// ACF background color sits on top of the image (use rgba for tint)
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background-color: var(--footer-bg-overlay, transparent);
+			pointer-events: none;
 		}
 	}
+
+	// Legacy <img> path (older markup) — force full bleed too
 	.background_image {
-		position: relative;
-		width: 100%;
-		@include media($phablet) {
-			width: 86%;
-			position: relative;
-			left: -22px;
-		}
-		@include media($laptop) {
-			width: 48%;
-		}
+		position: absolute !important;
+		inset: 0 !important;
+		left: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		max-width: none !important;
+		object-fit: cover !important;
+		object-position: center center !important;
 	}
 	.bottom_left_deco_graphic {
 		position: absolute;
@@ -1291,6 +1483,7 @@ svg.deco-border-svg {
 	.ann__gift_btn {
 		display: flex;
 		z-index: 2;
+		margin-top: 2em; // space after icons (replaces former row-gap)
 	}
 }
 .ann__sct_research {
@@ -1353,6 +1546,232 @@ svg.deco-border-svg {
 		background-color: rgba(255,255,255,0.75);
 		background-blend-mode: lighten;
 		background-position: center;
+	}
+
+	// PDF cover layout: white CME bar + dark parallax body (mobile-first)
+	&_network {
+		background-color: #fff;
+		flex-direction: column;
+		justify-content: flex-start;
+		align-items: stretch;
+		min-height: 100vh;
+		height: 100vh;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	&_network_topbar {
+		position: relative;
+		z-index: 5;
+		flex: 0 0 auto;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		background-color: #fff;
+		padding: 0.85rem 1rem 0.35rem;
+		min-height: 3.25rem;
+		overflow: hidden; // clip topbar text slide-up
+
+		@include media($phablet) {
+			min-height: 3.75rem;
+			padding: 1rem 1.5rem 0.4rem;
+		}
+	}
+
+	&_network_topbar_text {
+		margin: 0;
+		font-family: $font-family-founders-grotesk-bold;
+		font-size: clamp(0.7rem, 3.4vw, 2.15rem);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1;
+		text-align: center;
+		text-transform: uppercase;
+		color: #1a1a1a;
+		// Hidden below seam until .is-drawn (was static translateY(45%))
+		transform: translateY(120%);
+		opacity: 0;
+	}
+
+	&_network_body {
+		position: relative;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-height: 0;
+		overflow: hidden;
+		padding: 0.25rem 1rem 1.25rem;
+
+		@include media($phablet) {
+			padding: 2.75rem 1.5rem 1.5rem;
+		}
+
+		@include media($tablet) {
+			padding: 0.25rem 2rem 2rem;
+		}
+	}
+
+	&_network_parallax {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-color: #0a1018;
+		// Extra size so mouse/scroll shifts don’t show edges
+		background-size: 115% auto;
+		background-repeat: no-repeat;
+		background-position: center center;
+		pointer-events: none;
+		will-change: background-position;
+
+		@include media($tablet) {
+			background-size: 120% auto;
+		}
+	}
+
+	&_network_scrim {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background-color: rgba(52, 63, 73, 0.95);
+		pointer-events: none;
+	}
+
+	&_network_title {
+		position: relative;
+		z-index: 3;
+		margin: 0 0 0.35rem;
+		font-family: $font-family-founders-grotesk-bold;
+		font-size: clamp(1.75rem, 8.5vw, 3.5rem);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1;
+		text-align: center;
+		text-transform: uppercase;
+		color: #fff;
+		// Tucked under topbar (clipped by body overflow) until .is-drawn
+		transform: translateY(-1.15em);
+		opacity: 0;
+	}
+
+	// Network hero title slides — scroll/load gated via .is-drawn
+	--network-title-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--network-top-dur: 0.65s;
+	--network-top-delay: 0.08s;
+	--network-title-dur: 0.7s;
+	--network-title-delay: 0.24s;
+
+	&.is-drawn {
+		.ann__landing_network_topbar_text {
+			animation: annNetworkTopbarText var(--network-top-dur) var(--network-title-ease) var(--network-top-delay) forwards;
+		}
+
+		.ann__landing_network_title {
+			animation: annNetworkTitle var(--network-title-dur) var(--network-title-ease) var(--network-title-delay) forwards;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ann__landing_network_topbar_text {
+			transform: translateY(0);
+			opacity: 1;
+			animation: none;
+		}
+
+		.ann__landing_network_title {
+			transform: none;
+			opacity: 1;
+			animation: none;
+		}
+	}
+
+	&_network_year_wrap {
+		position: relative;
+		z-index: 2;
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	&_network_year {
+		display: flex;
+		// Mobile: stacked 20 / 26 — size set by fitYear() JS to match title width / wrap height
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		width: max-content;
+		max-width: 100%;
+		line-height: 1;
+		font-family: $font-family-founders-grotesk-bold;
+		font-weight: 700;
+		font-size: clamp(4rem, 40vw, 12rem); // fallback before JS fit
+		letter-spacing: -0.02em;
+		text-align: center;
+		text-transform: none;
+		color: #5a9fbf;
+		background-color: transparent;
+		// Height-led so stacked year is covered without stretching the mesh
+		background-size: auto 160%;
+		background-repeat: no-repeat;
+		background-position: center center;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+		will-change: background-position;
+
+		@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+			color: #5a9fbf;
+			-webkit-text-fill-color: #5a9fbf;
+		}
+
+		// Desktop: single line 2026 — width-led
+		@include media($tablet) {
+			flex-direction: row;
+			flex-wrap: nowrap;
+			justify-content: center;
+			font-size: clamp(6rem, 28vw, 22rem); // fallback before JS fit
+			background-size: 160% auto;
+		}
+	}
+
+	&_network_year_row {
+		display: block;
+		width: auto;
+
+		// Space between stacked 20 / 26 (mobile). More negative = tighter.
+		+ .ann__landing_network_year_row {
+			margin-top: -0.12em;
+
+			@include media($tablet) {
+				margin-top: 0;
+			}
+		}
+	}
+
+	&_network_cta {
+		position: relative;
+		z-index: 3;
+		flex: 0 0 auto;
+		margin-top: 0;
+		padding-top: 0.75rem;
+
+		.btn--ghost-square {
+			border-color: var(--btn-c, rgba(255, 255, 255, 0.85));
+			color: var(--btn-c, rgba(255, 255, 255, 0.95));
+			transition: background-color 0.2s ease;
+
+			&:hover,
+			&:focus {
+				background-color: var(--btn-h-bg, rgba(255, 255, 255, 0.12));
+			}
+		}
 	}
 
 	&_header_container {
@@ -1697,7 +2116,13 @@ svg.deco-border-svg {
 		}
 		@include media($desktop) {
 			padding: 5em 2em;
-			min-height: 100vh;	
+		}
+
+		// ACF: Full viewport height (default on)
+		&--full-vh {
+			@include media($desktop) {
+				min-height: 100vh;
+			}
 		}
 
 		&-top {
@@ -1755,6 +2180,159 @@ svg.deco-border-svg {
 		}
 	}
 }
+
+// Bottom circuit (ss1) — split_bar Research Initiatives only
+.ann__ri-bottom-deco-wrap {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	margin-top: 3rem;
+	padding-bottom: 1rem;
+
+	@include media($tablet) {
+		margin-top: 4.5rem;
+		padding-bottom: 2rem;
+	}
+}
+
+.ann__ri-bottom-deco {
+	display: block;
+	width: 100%;
+	max-width: 15rem;
+	height: auto;
+	margin-left: auto;
+	margin-right: auto;
+	overflow: visible;
+	pointer-events: none;
+
+	@include media($tablet) {
+		max-width: 25rem;
+	}
+
+	// Group1 → 2 → 3 → 4 (bottomCircuit.svg sequences)
+	// G1: right dot → line → left dot | G2: left dot → line
+	// G3: line R→L | G4: left dot → line → right dot
+	--ri-dot: 0.25s;
+	--ri-ease: cubic-bezier(0.4, 0, 0.2, 1);
+	--ri-dot-ease: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+	--ri-g1-right: 0.15s;
+	--ri-g1-path: 0.35s;
+	--ri-g1-left: 1s;
+	--ri-g1-half: 0.7s;
+
+	--ri-g2-dot: 0.7s;
+	--ri-g2-path: 0.9s;
+	--ri-g2-half: 1.2s;
+
+	--ri-g3-path: 1.2s;
+	--ri-g3-half: 1.5s;
+
+	--ri-g4-left: 1.5s;
+	--ri-g4-path: 1.7s;
+	--ri-g4-right: 2.3s;
+
+	&-path {
+		fill: none;
+
+		&--1 {
+			stroke-dasharray: 1230;
+			stroke-dashoffset: 1230;
+		}
+
+		&--2 {
+			stroke-dasharray: 825;
+			stroke-dashoffset: 825;
+		}
+
+		&--3 {
+			stroke-dasharray: 805;
+			stroke-dashoffset: 805;
+		}
+
+		&--4 {
+			stroke-dasharray: 790;
+			stroke-dashoffset: 790;
+		}
+	}
+
+	&-dot {
+		transform-box: fill-box;
+		transform-origin: center;
+		transform: scale(0);
+		opacity: 0;
+	}
+
+	// Play only when scrolled into view (.is-drawn from Animation.js)
+	.ann__ri-bottom-deco-wrap.is-drawn & {
+		.ann__ri-bottom-deco-path--1 {
+			animation: annRiBottomPath 0.7s var(--ri-ease) var(--ri-g1-path) forwards;
+		}
+
+		.ann__ri-bottom-deco-path--2 {
+			animation: annRiBottomPath 0.65s var(--ri-ease) var(--ri-g2-path) forwards;
+		}
+
+		.ann__ri-bottom-deco-path--3 {
+			animation: annRiBottomPath 0.6s var(--ri-ease) var(--ri-g3-path) forwards;
+		}
+
+		.ann__ri-bottom-deco-path--4 {
+			animation: annRiBottomPath 0.65s var(--ri-ease) var(--ri-g4-path) forwards;
+		}
+
+		.ann__ri-bottom-deco-dot--1-right {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g1-right) forwards;
+		}
+
+		.ann__ri-bottom-deco-dot--1-left {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g1-left) forwards;
+		}
+
+		.ann__ri-bottom-deco-dot--2 {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g2-dot) forwards;
+		}
+
+		.ann__ri-bottom-deco-dot--4-left {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g4-left) forwards;
+		}
+
+		.ann__ri-bottom-deco-dot--4-right {
+			animation: annRiBottomDot var(--ri-dot) var(--ri-dot-ease) var(--ri-g4-right) forwards;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ann__ri-bottom-deco-path {
+			stroke-dashoffset: 0;
+			animation: none;
+		}
+
+		.ann__ri-bottom-deco-dot {
+			transform: scale(1);
+			opacity: 1;
+			animation: none;
+		}
+	}
+}
+
+@keyframes annRiBottomDot {
+	0% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes annRiBottomPath {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
 .ann__outcomes {
 	display: flex;
 	flex-direction: column;
@@ -1785,17 +2363,48 @@ svg.deco-border-svg {
 			}
 		}
 		&-left {
-			width: 250px;
+			width: 100%;
 			height: auto;
+			flex-shrink: 0;
+
+			@include media($phablet) {
+				width: 33.333%;
+			}
+
+			img {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
 		}
-		
+
 		&-right {
 			display: flex;
 			flex-direction: column;
 			flex: 1;
+			min-width: 0;
 		}
 	}
-		.ann__outcomes_container {
+
+	&.ann__outcomes--img-25 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 25%;
+		}
+	}
+
+	&.ann__outcomes--img-33 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 33.333%;
+		}
+	}
+
+	&.ann__outcomes--img-50 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 50%;
+		}
+	}
+
+	.ann__outcomes_container {
 		display: grid;
 		row-gap: 2em;
 	}
@@ -1807,6 +2416,47 @@ svg.deco-border-svg {
 	}
 	@include media($laptop) {
 		padding: 4em 0;
+	}
+
+	// Continuation sections — ACF Top / Bottom spacing = Hide
+	&.ann__wysiwyg--no-top-spacing {
+		padding-top: 0;
+
+		@include media($phablet) {
+			padding-top: 0;
+		}
+
+		@include media($laptop) {
+			padding-top: 0;
+		}
+
+		&.wrapper--pad-xlg,
+		&.ann__sct.wrapper--pad-xlg {
+			padding-top: 0;
+		}
+	}
+
+	&.ann__wysiwyg--no-bottom-spacing {
+		padding-bottom: 0;
+
+		@include media($phablet) {
+			padding-bottom: 0;
+		}
+
+		@include media($laptop) {
+			padding-bottom: 0;
+		}
+
+		&.wrapper--pad-xlg,
+		&.ann__sct.wrapper--pad-xlg {
+			padding-bottom: 0;
+		}
+
+		// Split-header variants also restore bottom pad on the inner column
+		&.ann__wysiwyg--split-header-full > .ann__width-page,
+		&.ann__wysiwyg--split-header-page > .ann__width-page {
+			padding-bottom: 0;
+		}
 	}
 	.columns {
 		display: flex;
@@ -2256,5 +2906,748 @@ svg.deco-border-svg {
 		transform: translate(calc(-25vw + 36px), calc(-30vh + 37px)) scale(0.8);
 		transform-origin: center;
 		animation: slideInSquare1 1s cubic-bezier(0.47, 0, 0.745, 0.715) 2.8s forwards;
+	}
+}
+
+// Mission split — 2026 page 2 (mobile stack / desktop headline | card)
+.ann__mission-split {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	background-color: #fff;
+
+	@include media($tablet) {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		min-height: 100vh;
+	}
+
+	// Full-bleed bg: left edge of viewport → right, full section height
+	&_bleed {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		pointer-events: none;
+	}
+
+	&_headline {
+		position: relative;
+		z-index: 1;
+		padding: 2.5rem 1.5rem 2rem;
+		background-color: #fff;
+		color: #343f49;
+		font-family: $font-family-anton;
+		font-weight: 400;
+		font-size: clamp(1.6rem, 6.5vw, 2.85rem);
+		line-height: 1.05;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+
+		p {
+			margin: 0;
+		}
+
+		@include media($tablet) {
+			display: flex;
+			align-items: center;
+			padding: 4rem 3.5rem;
+			font-size: clamp(1.75rem, 3vw, 3.25rem);
+		}
+	}
+
+	&_panel {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem 1.25rem 2.5rem;
+		background-color: #343f49;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		isolation: isolate;
+
+		@include media($tablet) {
+			padding: 3rem;
+			min-height: 100%;
+		}
+	}
+
+	// Contain: image stays in the blue panel only
+	&--bg-contain &_panel {
+		@include media($tablet) {
+			background-size: contain;
+			background-position: center;
+		}
+	}
+
+	// Full width: bleed layer owns the image; panel is clear so it shows through
+	&--bg-full_width &_panel {
+		background-color: transparent;
+		background-image: none;
+	}
+
+	&_panel_wash {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-color: var(--mission-panel-bg, rgba(52, 63, 73, 0.92));
+		pointer-events: none;
+	}
+
+	&_card {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		width: 100%;
+		max-width: 40rem;
+		padding: 1.75rem 1.5rem;
+		border: 1px solid #fff;
+		border-radius: 0.75rem;
+		background-color: rgba(52, 63, 73, 0.55);
+		color: #fff;
+		font-family: $font-family-sans-serif;
+		font-size: clamp(1.0625rem, 3vw, 1.25rem);
+		font-weight: 400;
+		line-height: 1.55;
+
+		@include media($tablet) {
+			max-width: none;
+			padding: 2.25rem 2rem;
+			gap: 1.75rem;
+			font-size: clamp(1.125rem, 1.65vw, 1.4rem);
+		}
+	}
+
+	&_body {
+		p {
+			margin: 0;
+
+			+ p {
+				margin-top: 1em;
+			}
+		}
+	}
+}
+
+// Split bar header (ss2 / 2026) — document-flow dark band + title (no absolute bar)
+// Only used when header_style=split_bar; default headers unchanged.
+// Root font-size = CENTER size; INITIATIVES + deco scale in em.
+.ann__split-header {
+	--split-center: clamp(2rem, 5.5vw, 3.75rem);
+	--split-bar-pad: 45px;
+	--split-inline: 1.5rem;
+
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	overflow: visible;
+	font-size: var(--split-center);
+
+	@include media($tablet) {
+		--split-center: clamp(2.5rem, 4.2vw, 4.25rem);
+		--split-bar-pad: 75px;
+		--split-inline: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	&_inner {
+		padding-left: var(--split-inline);
+		padding-right: var(--split-inline);
+
+		&--bar {
+			display: flex;
+			align-items: flex-end;
+			padding-top: var(--split-bar-pad);
+			padding-bottom: 0;
+		}
+	}
+
+	// Title slide timing (scroll-gated via .is-drawn)
+	--split-title-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--split-top-dur: 0.85s;
+	--split-top-delay: 0.08s;
+	--split-lower-dur: 0.9s;
+	--split-lower-delay: 0.28s;
+
+	// Full-width dark band in normal flow
+	&_bar {
+		position: relative;
+		z-index: 2;
+		width: 100%;
+		background-color: #343f49;
+		// Clip Anton em-box + top slide-up reveal
+		overflow: hidden;
+	}
+
+	&_lower {
+		position: relative;
+		z-index: 1;
+		padding-top: 0.15em;
+		padding-bottom: 1.5rem;
+		// Tucked under the bar until .is-drawn
+		transform: translateY(-1.05em);
+		opacity: 0;
+	}
+
+	&_top,
+	&_bottom {
+		margin: 0;
+		padding: 0;
+		font-family: $font-family-anton;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+	}
+
+	// CENTER — starts below seam (clipped), slides up on scroll
+	&_top {
+		flex: 1 1 auto;
+		min-width: 0;
+		color: #fff;
+		font-size: 1em;
+		line-height: 1;
+		transform: translateY(115%);
+		opacity: 0;
+	}
+
+	// INITIATIVES — ~1.65× CENTER
+	&_bottom {
+		color: #343f49;
+		font-size: 1.65em;
+		line-height: 0.88;
+	}
+
+	// Zero-height row: pulls deco up onto the bar/white seam
+	&_deco-wrap {
+		display: flex;
+		justify-content: flex-end;
+		height: 0;
+		padding-right: 0;
+		overflow: visible;
+		z-index: 2;
+		padding-right: var(--split-inline);
+		// @include media($tablet) {
+		// 	padding-right: var(--split-inline);
+		// }
+	}
+
+	&_deco {
+		display: block;
+		height: 2.5em;
+		width: auto;
+		max-width: 30%;
+		margin-top: -1.13em;
+		overflow: visible;
+		pointer-events: none;
+
+		@include media($tablet) {
+			height: 1.5em;
+			max-width: 20%;
+			margin-top: -0.56em;
+		}
+	}
+
+	// Group1 (bent/--a) first; Group2 (straight/--b) starts at Group1 halfway
+	--deco-g1-start: 0.3s;
+	--deco-g1-dot: 0.25s;
+	--deco-g1-path: 0.8s;
+	--deco-g1-path-start: 0.5s; // after g1 dot begins
+	--deco-g1-half: 0.8s; // g1-start + half of (dot lead + path) ≈ halfway
+	--deco-g2-dot: 0.25s;
+	--deco-g2-path: 0.55s;
+	--deco-g2-path-start: 1s; // g1-half + g2 dot
+
+	&_deco-path {
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		fill: none;
+
+		&--a {
+			stroke-dasharray: 500;
+			stroke-dashoffset: 500;
+		}
+
+		&--b {
+			stroke-dasharray: 305;
+			stroke-dashoffset: 305;
+		}
+	}
+
+	&_deco-dot {
+		transform-box: fill-box;
+		transform-origin: center;
+		transform: scale(0);
+		opacity: 0;
+	}
+
+	// Play only when scrolled into view (.is-drawn from Animation.js)
+	&.is-drawn {
+		.ann__split-header_top {
+			animation: annSplitHeaderTop var(--split-top-dur) var(--split-title-ease) var(--split-top-delay) forwards;
+		}
+
+		.ann__split-header_lower {
+			animation: annSplitHeaderLower var(--split-lower-dur) var(--split-title-ease) var(--split-lower-delay) forwards;
+		}
+
+		.ann__split-header_deco-path--a {
+			animation: annSplitDecoPathA var(--deco-g1-path) cubic-bezier(0.4, 0, 0.2, 1) var(--deco-g1-path-start) forwards;
+		}
+
+		.ann__split-header_deco-path--b {
+			animation: annSplitDecoPathB var(--deco-g2-path) cubic-bezier(0.4, 0, 0.2, 1) var(--deco-g2-path-start) forwards;
+		}
+
+		.ann__split-header_deco-dot--a {
+			animation: annSplitDecoDot var(--deco-g1-dot) cubic-bezier(0.34, 1.3, 0.64, 1) var(--deco-g1-start) forwards;
+		}
+
+		.ann__split-header_deco-dot--b {
+			animation: annSplitDecoDot var(--deco-g2-dot) cubic-bezier(0.34, 1.3, 0.64, 1) var(--deco-g1-half) forwards;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ann__split-header_top {
+			transform: translateY(0.11em);
+			opacity: 1;
+			animation: none;
+		}
+
+		.ann__split-header_lower {
+			transform: none;
+			opacity: 1;
+			animation: none;
+		}
+
+		.ann__split-header_deco-path {
+			stroke-dashoffset: 0;
+			animation: none;
+		}
+
+		.ann__split-header_deco-dot {
+			transform: scale(1);
+			opacity: 1;
+			animation: none;
+		}
+	}
+}
+
+@keyframes annSplitHeaderTop {
+	0% {
+		transform: translateY(115%);
+		opacity: 0;
+	}
+	100% {
+		// Nudge caps onto the seam; bar overflow:hidden kills leftover em-box
+		transform: translateY(0.11em);
+		opacity: 1;
+	}
+}
+
+@keyframes annSplitHeaderLower {
+	0% {
+		transform: translateY(-1.05em);
+		opacity: 0;
+	}
+	100% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+@keyframes annSplitDecoDot {
+	0% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes annSplitDecoPathA {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes annSplitDecoPathB {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+// Split header width variants (ACF: full | page)
+.ann__research-initiatives--split-header {
+	&.ann__research-initiatives--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		.ann__research-initiatives_container {
+			padding-top: 2.5rem;
+		}
+	}
+
+	&.ann__research-initiatives--split-header-page {
+		.ann__research-initiatives_container > .ann__split-header {
+			// Span the page column (cancel container side padding)
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// Outcomes split header (same ACF options as Research Initiatives)
+.ann__outcomes--split-header {
+	// Drop default Outcomes padding so the bar can go edge-to-edge
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	&.ann__outcomes--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		.ann__outcomes_container {
+			padding: 2.5rem 2em 3em;
+
+			@include media($laptop) {
+				padding: 2.5rem 0 4em;
+			}
+		}
+	}
+
+	&.ann__outcomes--split-header-page {
+		.ann__outcomes_container {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		.ann__outcomes_container > .ann__split-header {
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// Image Grid (highlights) split header
+.ann__sct_grid--split-header {
+	--split-inline: 1.5rem;
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	@include media($tablet) {
+		--split-inline: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	&.ann__sct_grid--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		.ann__sct_grid_inner {
+			padding: 2.5rem var(--split-inline) 3em;
+
+			@include media($laptop) {
+				padding-top: 2.5rem;
+				padding-bottom: 4em;
+			}
+
+			// Intro WYSIWYG sits flush under the split header
+			&--has-intro {
+				padding-top: 0;
+
+				@include media($laptop) {
+					padding-top: 0;
+				}
+			}
+		}
+	}
+
+	&.ann__sct_grid--split-header-page {
+		.ann__sct_grid_inner {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		.ann__sct_grid_inner > .ann__split-header {
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// WYSIWYG split header
+.ann__wysiwyg--split-header {
+	padding-top: 0;
+	padding-left: 0;
+	padding-right: 0;
+
+	&.ann__wysiwyg--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 3;
+		}
+
+		> .ann__width-page {
+			padding: 2.5rem 2em 3em;
+
+			@include media($laptop) {
+				padding: 2.5rem 0 4em;
+			}
+		}
+	}
+
+	&.ann__wysiwyg--split-header-page {
+		> .ann__width-page {
+			padding: 0 2em 3em;
+
+			@include media($laptop) {
+				padding: 0 0 4em;
+			}
+		}
+
+		> .ann__width-page > .ann__split-header {
+			margin-left: -2em;
+			margin-right: -2em;
+			margin-bottom: 1.5rem;
+			width: calc(100% + 4em);
+
+			@include media($phablet) {
+				margin-left: -4em;
+				margin-right: -4em;
+				width: calc(100% + 8em);
+			}
+
+			@include media($desktop) {
+				margin-left: -2em;
+				margin-right: -2em;
+				width: calc(100% + 4em);
+			}
+
+			.ann__split-header_inner {
+				--split-inline: 2em;
+
+				@include media($phablet) {
+					--split-inline: 4em;
+				}
+
+				@include media($desktop) {
+					--split-inline: 2em;
+				}
+			}
+		}
+	}
+}
+
+// Parallax section split header
+.parallax-sct--split-header {
+	&.parallax-sct--split-header-full {
+		> .ann__split-header {
+			width: 100%;
+			max-width: none;
+			z-index: 6;
+			position: relative;
+		}
+
+		.ann__sct_parallax__group {
+			padding-top: 2.5rem;
+		}
+	}
+
+	&.parallax-sct--split-header-page {
+		.ann__sct_parallax__group > .ann__split-header {
+			width: 100%;
+			max-width: none;
+			margin-bottom: 1.5rem;
+			z-index: 6;
+			position: relative;
+		}
+	}
+}
+
+// 2026 only — Anton for headers / all-caps / former Founders display text.
+// Prior-year pages omit .ann--2026 and keep shared Founders + inherited faces.
+.ann--2026 {
+	.ann__header,
+	.ann__header_main,
+	.ann__header_bolded,
+	.ann__subtitle,
+	.ann__subheader,
+	.ann__grid_title,
+	.ann__landing_header,
+	.ann__landing_header_top,
+	.ann__landing_header_bottom,
+	.ann__content-table_header,
+	.ann__content-table_header-top,
+	.ann__content-table_header-bottom,
+	.ann__content-table_page-title,
+	blockquote,
+	.founders,
+	.ann__landing_circle_logo text,
+	.ann__landing_network_topbar_text,
+	.ann__landing_network_title,
+	.ann__landing_network_year,
+	.ann__mission-split_headline,
+	.ann__split-header_top,
+	.ann__split-header_bottom {
+		font-family: $font-family-anton;
+	}
+
+	// Anton is Regular 400 only — drop Founders tracking/faux-bold on the network hero.
+	.ann__landing_network_topbar_text,
+	.ann__landing_network_title,
+	.ann__landing_network_year,
+	.ann__mission-split_headline,
+	.ann__split-header_top,
+	.ann__split-header_bottom {
+		font-weight: 400;
+		letter-spacing: 0;
+	}
+
+	// Sketch/PDF page is 2550px wide. Gauge sizes → vw so the 132:238 (~1.8×) ratio
+	// holds at a readable scale (not 1.8× the old tiny topbar).
+	.ann__landing_network_topbar {
+		// Beat base + phablet shorthand padding; CME flush to bottom edge of white bar.
+		min-height: 0;
+		align-items: flex-end;
+		padding: 4.75rem 1.5rem 0;
+	}
+
+	.ann__landing_network_topbar_text {
+		font-size: clamp(1rem, 6.2vw, 2.75rem); // Sketch CME 132 / 2550
+		letter-spacing: 0.03em;
+		line-height: 0.85; // Anton caps sit on the bar edge (less em-box gap under glyphs)
+		// transform/opacity set by network landing slide animation
+	}
+
+	.ann__landing_network_title {
+		font-size: clamp(1.8rem, 11.2vw, 5rem); // Sketch AR ~238 / 2550 (~1.8× CME)
+		letter-spacing: 0.1em;
+	}
+}
+
+@keyframes annNetworkTopbarText {
+	0% {
+		transform: translateY(120%);
+		opacity: 0;
+	}
+	100% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+@keyframes annNetworkTitle {
+	0% {
+		transform: translateY(-1.15em);
+		opacity: 0;
+	}
+	100% {
+		transform: translateY(0);
+		opacity: 1;
 	}
 }

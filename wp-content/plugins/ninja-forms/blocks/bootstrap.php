@@ -59,25 +59,26 @@ add_action('init', function () {
         'render_callback' => function ($attributes, $content) {
             if (isset($attributes['formID']) && $attributes['formID']) {
 
-                // SECURITY: For non-published posts (draft previews, pending review, etc.),
-                // require submission-viewing capability before issuing a token.
-                // This prevents Contributor/Author users from obtaining tokens by adding
-                // a submissions-table block to a draft post and previewing it.
+                // SECURITY: a token is issued only when a user with the submissions
+                // capability is accountable for the post the table renders on.
+                // - Viewers who hold the capability always see the table.
+                // - On a published post, other viewers see it only when the post's
+                //   author holds the capability.
+                // - On any other status (drafts, previews, pending review), other
+                //   viewers never see it.
+                // The save-time filter below limits who can add the block; this check
+                // does not depend on it.
                 //
-                // For published pages, tokens are issued to all viewers because:
-                // 1. The allowed_block_types_all filter prevents unauthorized users from inserting this block
-                // 2. The content_save_pre filter strips unauthorized blocks and protects formID
-                // 3. Therefore, any block present on a published page was authorized
-                //
-                // See Issue #8013 for security model details.
+                // @since 3.16.3 Published posts also require an accountable author.
+                // See Issue #8013 for the earlier security model.
                 $current_post = get_post();
-                if ( $current_post && 'publish' !== $current_post->post_status ) {
-                    $views_capability = apply_filters(
-                        'ninja_forms_views_token_capability',
-                        apply_filters( 'ninja_forms_admin_submissions_capabilities', 'manage_options' )
-                    );
+                if ( $current_post ) {
+                    $views_capability = nf_security_get_views_capability();
                     if ( ! current_user_can( $views_capability ) ) {
-                        return '';
+                        if ( 'publish' !== $current_post->post_status
+                            || ! user_can( (int) $current_post->post_author, $views_capability ) ) {
+                            return '';
+                        }
                     }
                 }
 
@@ -150,71 +151,223 @@ function nf_security_strip_submissions_blocks( $content ) {
 }
 
 /**
- * Helper: Remove submissions-table blocks from a blocks array
+ * Helper: Apply a callback to every block in a tree, depth first, in document order
+ *
+ * The callback receives each block and returns it (possibly modified) or null to
+ * remove it. A parent is visited before its inner blocks. When an inner block is
+ * removed, its placeholder in the parent's innerContent is removed too, so the
+ * tree still serializes correctly.
+ *
+ * @since 3.16.3
+ *
+ * @param array    $blocks   Array of parsed blocks
+ * @param callable $callback Receives a block; returns the block to keep, or null
+ * @return array Filtered blocks array
+ */
+function nf_security_filter_block_tree( $blocks, $callback ) {
+    $result = [];
+
+    foreach ( $blocks as $block ) {
+        $block = call_user_func( $callback, $block );
+        if ( null === $block ) {
+            continue;
+        }
+
+        if ( ! empty( $block['innerBlocks'] ) ) {
+            $chunks = ( isset( $block['innerContent'] ) && is_array( $block['innerContent'] ) ) ? $block['innerContent'] : [];
+
+            if ( count( array_keys( $chunks, null, true ) ) === count( $block['innerBlocks'] ) ) {
+                $inner_blocks  = [];
+                $inner_content = [];
+                $position      = 0;
+                foreach ( $chunks as $chunk ) {
+                    if ( null !== $chunk ) {
+                        $inner_content[] = $chunk;
+                        continue;
+                    }
+                    $kept = nf_security_filter_block_tree( [ $block['innerBlocks'][ $position ] ], $callback );
+                    $position++;
+                    if ( ! empty( $kept ) ) {
+                        $inner_blocks[]  = $kept[0];
+                        $inner_content[] = null;
+                    }
+                }
+                $block['innerBlocks']  = $inner_blocks;
+                $block['innerContent'] = $inner_content;
+            } else {
+                $block['innerBlocks'] = nf_security_filter_block_tree( $block['innerBlocks'], $callback );
+            }
+        }
+
+        $result[] = $block;
+    }
+
+    return $result;
+}
+
+/**
+ * Helper: Remove submissions-table blocks from a blocks array, at any depth
+ *
+ * @since 3.16.3 Removes nested blocks too.
  *
  * @param array $blocks Array of parsed blocks
  * @return array Filtered blocks array
  */
 function nf_security_remove_submissions_blocks( $blocks ) {
-    return array_values( array_filter( $blocks, function( $block ) {
-        return $block['blockName'] !== 'ninja-forms/submissions-table';
-    } ) );
+    return nf_security_filter_block_tree( $blocks, function( $block ) {
+        return $block['blockName'] === 'ninja-forms/submissions-table' ? null : $block;
+    } );
 }
 
 /**
- * Helper: Extract submissions-table blocks from a blocks array
+ * Helper: Extract submissions-table blocks from a blocks array, at any depth
+ *
+ * @since 3.16.3 Includes nested blocks, in document order.
  *
  * @param array $blocks Array of parsed blocks
- * @return array Array of submissions-table blocks with original indices preserved
+ * @return array Array of submissions-table blocks in document order
  */
 function nf_security_extract_submissions_blocks( $blocks ) {
     $result = [];
-    foreach ( $blocks as $index => $block ) {
+    foreach ( $blocks as $block ) {
         if ( $block['blockName'] === 'ninja-forms/submissions-table' ) {
             $result[] = $block;
+        }
+        if ( ! empty( $block['innerBlocks'] ) ) {
+            $result = array_merge( $result, nf_security_extract_submissions_blocks( $block['innerBlocks'] ) );
         }
     }
     return $result;
 }
 
 /**
- * Helper: Process blocks for unauthorized save
+ * Helper: List the synced-pattern references (core/block "ref") in a blocks array, at any depth
  *
- * - Preserves existing submissions-table blocks with their original formID
- * - Strips any newly-added submissions-table blocks
+ * @since 3.16.3
  *
- * @param array $new_blocks Blocks from new content being saved
- * @param array $original_submissions Original submissions-table blocks to preserve
- * @return array Processed blocks array
+ * @param array $blocks Array of parsed blocks
+ * @return int[] Referenced pattern IDs
  */
-function nf_security_process_blocks_for_unauthorized_save( $new_blocks, $original_submissions ) {
-    $original_count = count( $original_submissions );
-    $found_submissions = 0;
-    $processed_blocks = [];
-
-    foreach ( $new_blocks as $block ) {
-        if ( $block['blockName'] === 'ninja-forms/submissions-table' ) {
-            // Check if this corresponds to an original block
-            if ( $found_submissions < $original_count ) {
-                // Preserve the block but restore original formID
-                $original_block = $original_submissions[ $found_submissions ];
-
-                // Keep the new block's other attributes, but restore original formID
-                if ( isset( $original_block['attrs']['formID'] ) ) {
-                    $block['attrs']['formID'] = $original_block['attrs']['formID'];
-                }
-
-                $processed_blocks[] = $block;
-                $found_submissions++;
-            }
-            // If beyond original count, this is a NEW block - skip it (don't add to processed)
-        } else {
-            // Non-submissions block - keep as-is
-            $processed_blocks[] = $block;
+function nf_security_extract_pattern_refs( $blocks ) {
+    $refs = [];
+    foreach ( $blocks as $block ) {
+        if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) ) {
+            $refs[] = absint( $block['attrs']['ref'] );
+        }
+        if ( ! empty( $block['innerBlocks'] ) ) {
+            $refs = array_merge( $refs, nf_security_extract_pattern_refs( $block['innerBlocks'] ) );
         }
     }
+    return $refs;
+}
 
-    return $processed_blocks;
+/**
+ * Helper: Whether blocks contain a submissions-table block, directly or through synced patterns
+ *
+ * @since 3.16.3
+ *
+ * @param array $blocks  Array of parsed blocks
+ * @param array $visited Pattern IDs already followed (guards against reference loops)
+ * @return bool
+ */
+function nf_security_blocks_contain_submissions_block( $blocks, &$visited ) {
+    foreach ( $blocks as $block ) {
+        if ( 'ninja-forms/submissions-table' === $block['blockName'] ) {
+            return true;
+        }
+        if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] )
+            && nf_security_pattern_contains_submissions_block( $block['attrs']['ref'], $visited ) ) {
+            return true;
+        }
+        if ( ! empty( $block['innerBlocks'] )
+            && nf_security_blocks_contain_submissions_block( $block['innerBlocks'], $visited ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Helper: Whether a synced pattern renders a submissions-table block
+ *
+ * Only published, non-password-protected patterns are rendered by core, so only
+ * those are considered.
+ *
+ * @since 3.16.3
+ *
+ * @param int   $ref     Pattern (wp_block) post ID
+ * @param array $visited Pattern IDs already followed (guards against reference loops)
+ * @return bool
+ */
+function nf_security_pattern_contains_submissions_block( $ref, &$visited = [] ) {
+    $ref = absint( $ref );
+    if ( ! $ref || isset( $visited[ $ref ] ) ) {
+        return false;
+    }
+    $visited[ $ref ] = true;
+
+    $pattern = get_post( $ref );
+    if ( ! $pattern || 'wp_block' !== $pattern->post_type || 'publish' !== $pattern->post_status
+        || ! empty( $pattern->post_password ) || empty( $pattern->post_content ) ) {
+        return false;
+    }
+
+    return nf_security_blocks_contain_submissions_block( parse_blocks( $pattern->post_content ), $visited );
+}
+
+/**
+ * Helper: Process blocks for unauthorized save
+ *
+ * - Preserves existing submissions-table blocks with their original formID, at any depth
+ * - Strips any newly-added submissions-table blocks, at any depth
+ * - Strips newly-added references to synced patterns that contain a submissions-table block
+ *
+ * @since 3.16.3 Works at any depth and on synced-pattern references.
+ *
+ * @param array     $new_blocks           Blocks from new content being saved
+ * @param array     $original_submissions Original submissions-table blocks to preserve
+ * @param int[]     $original_refs        Pattern references already in the stored post
+ * @param bool|null $changed              Set to whether any block was removed or altered
+ * @return array Processed blocks array
+ */
+function nf_security_process_blocks_for_unauthorized_save( $new_blocks, $original_submissions, $original_refs = [], &$changed = null ) {
+    $original_count    = count( $original_submissions );
+    $found_submissions = 0;
+    $changed           = false;
+
+    return nf_security_filter_block_tree( $new_blocks, function( $block ) use ( $original_submissions, $original_count, $original_refs, &$found_submissions, &$changed ) {
+        if ( $block['blockName'] === 'ninja-forms/submissions-table' ) {
+            // Beyond the original count, this is a NEW block: remove it
+            if ( $found_submissions >= $original_count ) {
+                $changed = true;
+                return null;
+            }
+
+            // Preserve the block but restore its original formID (or its absence)
+            $original_block = $original_submissions[ $found_submissions ];
+            $found_submissions++;
+            if ( isset( $original_block['attrs']['formID'] ) ) {
+                if ( ! isset( $block['attrs']['formID'] ) || $block['attrs']['formID'] !== $original_block['attrs']['formID'] ) {
+                    $block['attrs']['formID'] = $original_block['attrs']['formID'];
+                    $changed = true;
+                }
+            } elseif ( isset( $block['attrs']['formID'] ) ) {
+                unset( $block['attrs']['formID'] );
+                $changed = true;
+            }
+            return $block;
+        }
+
+        if ( 'core/block' === $block['blockName'] && ! empty( $block['attrs']['ref'] ) ) {
+            $ref = absint( $block['attrs']['ref'] );
+            if ( ! in_array( $ref, $original_refs, true ) && nf_security_pattern_contains_submissions_block( $ref ) ) {
+                $changed = true;
+                return null;
+            }
+        }
+
+        return $block;
+    } );
 }
 
 /**
@@ -257,65 +410,82 @@ add_filter( 'allowed_block_types_all', function( $allowed_block_types, $editor_c
  * For unauthorized users:
  * - Strip any newly-added submissions-table blocks
  * - Preserve existing submissions-table blocks with their original formID
+ * - Strip newly-added references to synced patterns that contain the block
+ * These rules apply at any depth.
  *
  * This implements the "Protect the Future, Preserve the Past" principle:
  * existing configurations continue working, but new unauthorized changes are blocked.
  *
+ * Runs on wp_insert_post_data (and wp_insert_attachment_data, which core applies
+ * instead for attachments), after all of core's content filtering (kses,
+ * balanceTags), so it inspects the content as it will be stored, and it compares
+ * against the post actually being saved: the existing post on an update, the parent
+ * post for a revision or autosave, and nothing for a new post. Request data is not
+ * used to identify the post. The content arrives slashed; it is processed unslashed
+ * and returned slashed. Content this filter does not change is returned exactly as
+ * received.
+ *
  * @since 3.8.21
+ * @since 3.16.3 Runs on wp_insert_post_data and wp_insert_attachment_data against
+ *               the post being saved; covers nested blocks and synced patterns.
  */
-add_filter( 'content_save_pre', function( $content ) {
+$nf_security_filter_post_data = function( $data, $postarr, $unsanitized_postarr = [], $update = false ) {
+    $content = isset( $data['post_content'] ) ? $data['post_content'] : '';
+
     // Skip if content is empty or not a string
     if ( empty( $content ) || ! is_string( $content ) ) {
-        return $content;
+        return $data;
     }
 
-    // Skip if no submissions-table blocks in new content
-    if ( strpos( $content, 'ninja-forms/submissions-table' ) === false ) {
-        return $content;
+    // Skip content without block comments ("wp:" appears in every block delimiter
+    // the block parser accepts, whatever whitespace precedes it). Checked on the
+    // unslashed content, which is what core stores.
+    if ( strpos( wp_unslash( $content ), 'wp:' ) === false ) {
+        return $data;
     }
 
     $views_capability = nf_security_get_views_capability();
 
     // Authorized users can save any content
     if ( current_user_can( $views_capability ) ) {
-        return $content;
+        return $data;
     }
 
-    // Determine post ID from various sources
-    $post_id = 0;
-    if ( isset( $_POST['post_ID'] ) ) {
-        $post_id = absint( $_POST['post_ID'] );
-    } elseif ( isset( $_POST['id'] ) ) {
-        // REST API uses 'id'
-        $post_id = absint( $_POST['id'] );
+    // The stored post this content replaces: a revision or autosave is compared
+    // with its parent; an update with the existing post; a new post with nothing.
+    $original_id = 0;
+    if ( isset( $data['post_type'] ) && 'revision' === $data['post_type'] ) {
+        $original_id = isset( $data['post_parent'] ) ? absint( $data['post_parent'] ) : 0;
+    } elseif ( $update && ! empty( $postarr['ID'] ) ) {
+        $original_id = absint( $postarr['ID'] );
     }
 
-    // New post with no ID - strip all submissions-table blocks
-    if ( ! $post_id ) {
-        return nf_security_strip_submissions_blocks( $content );
+    // Original submissions-table blocks and pattern references. With no original,
+    // or an original without content, everything matching is new.
+    $original_blocks = [];
+    if ( $original_id ) {
+        $original_post = get_post( $original_id );
+        if ( $original_post && ! empty( $original_post->post_content ) ) {
+            $original_blocks = parse_blocks( $original_post->post_content );
+        }
     }
-
-    // Get original post content
-    $original_post = get_post( $post_id );
-    if ( ! $original_post || empty( $original_post->post_content ) ) {
-        return nf_security_strip_submissions_blocks( $content );
-    }
-
-    // Extract original submissions-table blocks
-    $original_blocks = parse_blocks( $original_post->post_content );
     $original_submissions = nf_security_extract_submissions_blocks( $original_blocks );
+    $original_refs        = nf_security_extract_pattern_refs( $original_blocks );
 
-    // If no original submissions blocks, strip all from new content
-    if ( empty( $original_submissions ) ) {
-        return nf_security_strip_submissions_blocks( $content );
+    // Parse new content (unslashed, as stored) and process blocks
+    $changed          = false;
+    $new_blocks       = parse_blocks( wp_unslash( $content ) );
+    $processed_blocks = nf_security_process_blocks_for_unauthorized_save( $new_blocks, $original_submissions, $original_refs, $changed );
+
+    if ( $changed ) {
+        $data['post_content'] = wp_slash( serialize_blocks( $processed_blocks ) );
     }
 
-    // Parse new content and process blocks
-    $new_blocks = parse_blocks( $content );
-    $processed_blocks = nf_security_process_blocks_for_unauthorized_save( $new_blocks, $original_submissions );
-
-    return serialize_blocks( $processed_blocks );
-}, 10, 1 );
+    return $data;
+};
+add_filter( 'wp_insert_post_data', $nf_security_filter_post_data, 99, 4 );
+add_filter( 'wp_insert_attachment_data', $nf_security_filter_post_data, 99, 4 );
+unset( $nf_security_filter_post_data );
 
 /**
  * Localize data for blocks
@@ -713,6 +883,21 @@ add_action('ninja_forms_views_check_rotation', function() {
     if (NinjaForms\Blocks\Authentication\SecretStore::shouldRotate()) {
         NinjaForms\Blocks\Authentication\SecretStore::rotate();
     }
+});
+
+/**
+ * Rotate the Views signing secret once when this version first loads, so tokens
+ * issued by earlier versions can no longer be used or refreshed.
+ *
+ * @since 3.16.3
+ */
+add_action('init', function() {
+    $marker = 'ninja-forms-views-secret-rotated-3.16.3';
+    if (get_option($marker)) {
+        return;
+    }
+    NinjaForms\Blocks\Authentication\SecretStore::rotate();
+    update_option($marker, time(), true);
 });
 
 /**

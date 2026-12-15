@@ -30,7 +30,9 @@ class NF_Database_Migrations_Relationships extends NF_Abstracts_Migration
             `parent_type` longtext NOT NULL,
             `created_at` TIMESTAMP,
             `updated_at` DATETIME,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`),
+            KEY `parent_id` (`parent_id`),
+            KEY `child_id` (`child_id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );

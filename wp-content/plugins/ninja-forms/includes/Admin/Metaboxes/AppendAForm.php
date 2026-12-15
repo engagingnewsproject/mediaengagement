@@ -71,7 +71,8 @@ final class NF_Admin_Metaboxes_AppendAForm extends NF_Abstracts_Metabox
     {
         wp_nonce_field( 'ninja_forms_append_form', 'nf_append_form' );
 
-        $forms = Ninja_Forms()->form()->get_forms();
+        // The picker lists form titles only (issue #7485).
+        $forms = Ninja_Forms()->form()->get_form_list();
 
         $form_id = get_post_meta( $post->ID, 'ninja_forms_form', true );
 

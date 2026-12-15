@@ -3,7 +3,7 @@
 Plugin Name: Ninja Forms
 Plugin URI: https://ninjaforms.com/?utm_source=WordPress.org&utm_medium=Plugin+header
 Description: Free WordPress form builder with calculations, signatures, star ratings, unlimited submissions stored on your site, and an AI form builder.
-Version: 3.16.2
+Version: 3.16.3
 Author: Saturday Drive
 Author URI: http://ninjaforms.com/?utm_source=Ninja+Forms+Plugin&utm_medium=Plugins+WP+Dashboard
 Text Domain: ninja-forms
@@ -16,6 +16,7 @@ use NinjaForms\Includes\Admin\ManageUpdates;
 use NinjaForms\Includes\AI\ChatUiBootstrap;
 use NinjaForms\Includes\AI\GenerationAdminHooks;
 use NinjaForms\Includes\Admin\Processes\ExportFileCleanup;
+use NinjaForms\Includes\Database\PrimaryKeyRepair;
 
 require_once dirname( __FILE__ ) . '/lib/NF_Tracking.php';
 require_once dirname( __FILE__ ) . '/includes/Integrations/sendwp.php';
@@ -46,7 +47,7 @@ final class Ninja_Forms
      * @since 3.0
      */
 
-    const VERSION = '3.16.2';
+    const VERSION = '3.16.3';
 
     /**
      * @since 3.4.0
@@ -60,7 +61,7 @@ final class Ninja_Forms
      *
      * @see https://github.com/Saturday-Drive/ninja-forms/issues/7518
      */
-    const WP_MIN_VERSION = '6.9';
+    const WP_MIN_VERSION = '7.0';
 
     /**
      * Records the stored rewrite rules already examined for the public link
@@ -544,6 +545,9 @@ final class Ninja_Forms
         add_action( 'init', array( self::$instance, 'init' ), 5 );
         add_action( 'wp_loaded', array( self::$instance, 'maybe_restore_rewrite_rules' ) );
         add_action( 'admin_init', array( self::$instance, 'admin_init' ), 5 );
+        // Give existing sites the table primary keys that new installations
+        // now get from the table definitions themselves. Issue #6446.
+        add_action( 'admin_init', array( PrimaryKeyRepair::class, 'maybeRepair' ), 20 );
         add_action( 'admin_enqueue_scripts', function() {
             if(apply_filters('ninja_forms_current_user_is_onboarding', 0)) {
                 wp_register_script( 'nf-heartbeat', self::$url . 'assets/js/admin-heartbeat.js', array('jquery') );
@@ -712,6 +716,14 @@ final class Ninja_Forms
 
     public function admin_init()
     {
+        // This schema correction must reach existing sites independently of the
+        // rollout gate for older cache updates, including sites with no forms.
+        // Not during AJAX (admin_init also fires for form submissions): the ALTER
+        // waits for an admin page load, as PrimaryKeyRepair does.
+        if ( current_user_can( 'manage_options' ) && ! wp_doing_ajax() ) {
+            NF_Updates_FixFormCreatedAtTimestamp::admin_update();
+        }
+
         do_action( 'nf_admin_init', self::$instance );
         if ( isset ( $_GET[ 'nf-upgrade' ] ) && 'complete' == $_GET[ 'nf-upgrade' ] ) {
             Ninja_Forms()->dispatcher()->send( 'upgrade' );
@@ -756,7 +768,8 @@ final class Ninja_Forms
 
         //Enqueue forms scripts for WP bakery frontend editor
         if(isset($_GET['vc_action']) && $_GET['vc_action'] === "vc_inline"){
-            $forms_list = Ninja_Forms()->form()->get_forms();
+            // Only form ids are needed here (issue #7485).
+            $forms_list = Ninja_Forms()->form()->get_form_list();
             if ( ! empty( $forms_list ) ) {
                 foreach ( $forms_list as $form ) {
                     NF_Display_Render::enqueue_scripts($form->get_id());

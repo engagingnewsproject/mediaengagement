@@ -30,7 +30,7 @@ class NF_Database_Migrations_Forms extends NF_Abstracts_Migration
             `id` int NOT NULL AUTO_INCREMENT,
             `title` longtext,
             `key` longtext,
-            `created_at` TIMESTAMP,
+            `created_at` TIMESTAMP NULL DEFAULT NULL,
             `updated_at` DATETIME,
             `views` int(11),
             `subs` int(11),
@@ -41,10 +41,61 @@ class NF_Database_Migrations_Forms extends NF_Abstracts_Migration
             `hide_complete` bit,
             `logged_in` bit,
             `seq_num` int,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );
+    }
+
+    /**
+     * Remove legacy implicit auto-update behavior without changing stored dates.
+     *
+     * @return bool|WP_Error True on success, otherwise a retryable database error.
+     */
+    public function fix_form_created_at_timestamp()
+    {
+        global $wpdb;
+
+        $table = $this->table_name();
+        $column = $wpdb->get_row("SHOW COLUMNS FROM `{$table}` WHERE Field = 'created_at'", ARRAY_A);
+        if ( ! $column ) {
+            return new WP_Error('nf_created_at_schema', __('Could not inspect the form creation-date column.', 'ninja-forms'), $wpdb->last_error);
+        }
+        if ( false === stripos($column['Extra'], 'on update') ) {
+            return true;
+        }
+
+        // Old installs may contain zero dates that a newer strict SQL mode rejects
+        // during ALTER. Relax only the zero-date rules for this connection, then
+        // restore them, including when ALTER fails. No stored date is rewritten.
+        $sql_mode = $wpdb->get_var('SELECT @@SESSION.sql_mode');
+        if ( null === $sql_mode ) {
+            return new WP_Error('nf_created_at_sql_mode', __('Could not read the database date settings.', 'ninja-forms'), $wpdb->last_error);
+        }
+        $migration_mode = implode(',', array_diff(explode(',', $sql_mode), array('NO_ZERO_DATE', 'NO_ZERO_IN_DATE')));
+        $changed_mode = $migration_mode !== $sql_mode;
+        if ( $changed_mode && false === $wpdb->query($wpdb->prepare('SET SESSION sql_mode = %s', $migration_mode)) ) {
+            return new WP_Error('nf_created_at_sql_mode', __('Could not prepare the database date settings.', 'ninja-forms'), $wpdb->last_error);
+        }
+
+        $restored = true;
+        $restore_error = '';
+        try {
+            $result = $wpdb->query("ALTER TABLE `{$table}` MODIFY `created_at` TIMESTAMP NULL DEFAULT NULL");
+            $error = $wpdb->last_error;
+        } finally {
+            if ( $changed_mode ) {
+                $restored = $wpdb->query($wpdb->prepare('SET SESSION sql_mode = %s', $sql_mode));
+                $restore_error = $wpdb->last_error;
+            }
+        }
+        if ( false === $restored ) {
+            return new WP_Error('nf_created_at_sql_mode', __('Could not restore the database date settings.', 'ninja-forms'), $restore_error);
+        }
+        if ( false === $result ) {
+            return new WP_Error('nf_created_at_alter', __('Could not update the form creation-date column.', 'ninja-forms'), $error);
+        }
+        return true;
     }
 
     /**

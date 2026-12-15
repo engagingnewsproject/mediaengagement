@@ -618,12 +618,8 @@ class NF_AJAX_Controllers_Submission extends NF_Abstracts_Controller
                 // Scrub unmerged tags (ie deleted/non-existent fields/calcs, etc).
                 $eq = preg_replace( '/{([a-zA-Z0-9]|:|_|-)*}/', 0, $eq);
 
-				/**
-				 * PHP doesn't evaluate empty strings to numbers. So check
-	             * for any string for the decimal place
-				**/
-                $dec = ( isset( $calc[ 'dec' ] ) && '' != $calc[ 'dec' ] ) ?
-	                $calc[ 'dec' ] : 2;
+                // Empty, whitespace or non-number Decimal Places means the default of 2 (#8157).
+                $dec = NF_MergeTags_Calcs::get_decimal_places( isset( $calc[ 'dec' ] ) ? $calc[ 'dec' ] : '' );
                 
                 $calcs_merge_tags->set_merge_tags( $calc[ 'name' ], $eq, $dec, $this->_form_data['settings']['decimal_point'], $this->_form_data['settings']['thousands_sep'] );
                 $this->_data[ 'extra' ][ 'calculations' ][ $calc[ 'name' ] ] = array(

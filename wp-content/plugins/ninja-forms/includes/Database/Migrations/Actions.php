@@ -36,7 +36,8 @@ class NF_Database_Migrations_Actions extends NF_Abstracts_Migration
             `created_at` TIMESTAMP,
             `updated_at` DATETIME,
             `label` longtext,
-            UNIQUE KEY (`id`)
+            PRIMARY KEY  (`id`),
+            KEY `parent_id` (`parent_id`)
         ) {$this->charset_collate( true )};";
 
         dbDelta( $query );

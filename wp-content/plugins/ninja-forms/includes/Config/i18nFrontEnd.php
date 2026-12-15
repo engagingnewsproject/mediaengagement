@@ -3,7 +3,7 @@ global $wp_locale;
 
 $date_format = !empty(Ninja_Forms()->get_setting( 'date_format' )) ? Ninja_Forms()->get_setting( 'date_format' ) : get_option( 'date_format' );
 
-return apply_filters( 'ninja_forms_i18n_front_end', array(
+$nf_i18n_front_end_defaults = array(
 
     'ninjaForms'                            => esc_html__( 'Ninja Forms', 'ninja-forms' ),
     'changeEmailErrorMsg'                   => esc_html__( 'Please enter a valid email address.', 'ninja-forms' ),
@@ -42,6 +42,9 @@ return apply_filters( 'ninja_forms_i18n_front_end', array(
     // includes/Abstracts/Field.php::get_required_field_message(). One
     // required-field condition, one translatable string. See issue #8182.
     'validateRequiredField'                 => esc_html__( 'This is a required field.', 'ninja-forms' ),
+    // Shown when an input mask has been started but not finished, whether or
+    // not the field is required. See issue #7968.
+    'validateMaskIncomplete'                => esc_html__( 'Please enter a complete value.', 'ninja-forms' ),
     /* translators: Error message shown to a site visitor when the hidden anti-spam field (honeypot) was filled in. */
     'honeypotHoneypotError'                 => esc_html__( 'This form could not be submitted. Please reload the page and try again.', 'ninja-forms' ),
     'fileUploadOldCodeFileUploadInProgress' => esc_html__( 'File Upload in Progress.', 'ninja-forms' ),
@@ -155,4 +158,31 @@ return apply_filters( 'ninja_forms_i18n_front_end', array(
     // them why or what to do.
     'paypalApprovalNeeded'                  =>  esc_html__( 'Almost done! Select your preferred payment option below to complete your payment.', 'ninja-forms' ),
     'paypalApprovalRegion'                  =>  esc_html__( 'PayPal payment approval', 'ninja-forms' ),
-));
+);
+
+$nf_i18n_front_end = apply_filters( 'ninja_forms_i18n_front_end', $nf_i18n_front_end_defaults );
+
+/*
+ * Honour 'weekdaysMin' as a fallback for the date picker's weekday headings.
+ *
+ * The picker reads its weekday headings from 'weekdaysShort'. 'weekdaysMin' is
+ * the two-letter list the previous date picker used, and it is still the key
+ * many published snippets customise, so a site that sets only that list sees an
+ * untouched English calendar and concludes the filter does nothing. See #7008.
+ *
+ * The customised two-letter labels are used only where 'weekdaysShort' has been
+ * left as Ninja Forms shipped it, so a filter that sets both keeps the
+ * 'weekdaysShort' labels the picker has always used. A list that is not seven
+ * labels is ignored rather than rendered as a short week.
+ */
+if ( isset( $nf_i18n_front_end['weekdaysMin'] )
+    && is_array( $nf_i18n_front_end['weekdaysMin'] )
+    && 7 === count( $nf_i18n_front_end['weekdaysMin'] )
+    && $nf_i18n_front_end['weekdaysMin'] !== $nf_i18n_front_end_defaults['weekdaysMin']
+    && ( ! isset( $nf_i18n_front_end['weekdaysShort'] )
+        || $nf_i18n_front_end['weekdaysShort'] === $nf_i18n_front_end_defaults['weekdaysShort'] )
+) {
+    $nf_i18n_front_end['weekdaysShort'] = array_values( $nf_i18n_front_end['weekdaysMin'] );
+}
+
+return $nf_i18n_front_end;
