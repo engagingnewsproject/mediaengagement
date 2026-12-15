@@ -3,6 +3,8 @@
 use NinjaForms\Includes\Abstracts\SotAction;
 use NinjaForms\Includes\Traits\SotGetActionProperties;
 use NinjaForms\Includes\Interfaces\SotAction as InterfacesSotAction;
+use NinjaForms\Includes\Factories\SubmissionAggregateFactory;
+use NinjaForms\Includes\Factories\SubmissionFilterFactory;
 
 if (! defined('ABSPATH')) exit; //@codeCoverageIgnore
 
@@ -114,7 +116,8 @@ class NF_Actions_Email extends SotAction implements InterfacesSotAction
              * @return bool True if already sent. False to fallback to default behavior. Throw a new Exception if there is an error.
              */
             if (! $sent = apply_filters('ninja_forms_action_email_send', false, $action_settings, $message, $headers, $attachments)) {
-                $sent = wp_mail($action_settings['to'], strip_tags($action_settings['email_subject']), $message, $headers, $attachments);
+                $subject = $this->formatSubject($action_settings['email_subject']);
+                $sent = wp_mail($action_settings['to'], $subject, $message, $headers, $attachments);
             }
         } catch (Exception $e) {
             $sent = false;
@@ -345,7 +348,13 @@ class NF_Actions_Email extends SotAction implements InterfacesSotAction
         $attachments = array();
 
         if (isset($settings['attach_csv']) && 1 == $settings['attach_csv']) {
-            $attachments[] = $this->_create_csv($data['fields'], $form_id);
+            // Match the admin Submissions export when this submission was stored (#6399);
+            // otherwise there is no export to match, so build the CSV from the submitted fields.
+            $csv_path = $this->_create_export_csv($data, $form_id);
+            if ('' === $csv_path) {
+                $csv_path = $this->_create_csv($data['fields'], $form_id);
+            }
+            $attachments[] = $csv_path;
         }
 
         if (! isset($settings['id'])) $settings['id'] = '';
@@ -372,13 +381,39 @@ class NF_Actions_Email extends SotAction implements InterfacesSotAction
     {
         $from_name = get_bloginfo('name', 'raw');
         $from_name = apply_filters('ninja_forms_action_email_from_name', $from_name);
-        $from_name = ($settings['from_name']) ? $settings['from_name'] : $from_name;
+        $from_name = ($settings['from_name']) ? $this->formatFromName($settings['from_name']) : $from_name;
 
         $from_address = get_bloginfo('admin_email');
         $from_address = apply_filters('ninja_forms_action_email_from_address', $from_address);
         $from_address = ($settings['from_address']) ? $settings['from_address'] : $from_address;
 
         return $this->_format_recipient('from', $from_address, $from_name);
+    }
+
+    /**
+     * Render the From Name setting as the plain text sender name
+     *
+     * Submitted values arrive here escaped, so that a `<` survives the merge
+     * tag instead of truncating the submission (#7279). A sender name is plain
+     * text, so decode after the markup is removed: the recipient reads the
+     * characters that were typed rather than entity codes such as `&#039;`
+     * (#8435). The escaped value is decoded exactly once, so a typed `&amp;`
+     * still reads `&amp;`.
+     *
+     * wp_mail() reads the From header as `Name <address>`: it removes every
+     * double quote from the name and treats the first `<` as the start of the
+     * address. A decoded angle bracket would therefore break the sender
+     * address and stop the email from being sent, so double quotes and angle
+     * brackets are left out of the name.
+     *
+     * @param string $from_name From Name after merge tag replacement
+     * @return string
+     */
+    private function formatFromName($from_name)
+    {
+        $from_name = html_entity_decode(strip_tags((string) $from_name), ENT_QUOTES, 'UTF-8');
+
+        return str_replace(array('"', '<', '>'), '', $from_name);
     }
 
     private function _format_recipients($settings)
@@ -578,6 +613,65 @@ class NF_Actions_Email extends SotAction implements InterfacesSotAction
             apply_filters('ninja_forms_sub_csv_terminator', "\n")
         );
 
+        return $this->_write_csv_file($csv_content);
+    }
+
+    /**
+     * Create the CSV attachment from the admin Submissions export of the stored submission.
+     *
+     * The admin export writes one row per Repeatable Fieldset entry, one column per
+     * sub-field, admin-label headers, and the sequence number. Generating the attachment
+     * through the same exporter keeps the two files identical (#6399).
+     *
+     * @param array $data    Submission data; carries the stored submission id once the Store Submission action ran.
+     * @param int   $form_id Form ID.
+     * @return string Path to the CSV file, or an empty string when the submission was not stored or the export failed.
+     */
+    protected function _create_export_csv($data, $form_id)
+    {
+        $sub_id = isset($data['actions']['save']['sub_id']) ? (int) $data['actions']['save']['sub_id'] : 0;
+        if (0 >= $sub_id || 0 >= (int) $form_id) {
+            return '';
+        }
+
+        try {
+            $params = (new SubmissionFilterFactory())->unfiltered()
+                ->setNfFormIds([(int) $form_id])
+                ->setStartDate(0)
+                ->setEndDate(time())
+                ->setSubmissionsIDs([$sub_id]);
+
+            $adapter = (new SubmissionAggregateFactory())->SubmissionAggregateCsvExportAdapter();
+            $adapter->submissionAggregate->filterSubmissions($params);
+
+            if (1 !== (int) $adapter->submissionAggregate->getSubmissionCount()) {
+                return '';
+            }
+
+            $csv_content = (new \NF_Exports_SubmissionCsvExport())
+                ->setUseAdminLabels(true)
+                ->setSubmissionAggregateCsvExportAdapter($adapter)
+                ->handle();
+        } catch (\Throwable $e) {
+            // Never let the attachment stop the email: fall back to the submitted-field CSV.
+            return '';
+        }
+
+        if ('' === $csv_content) {
+            return '';
+        }
+
+        return $this->_write_csv_file($csv_content);
+    }
+
+    /**
+     * Write CSV content to a per-submission temporary file under the friendly attachment name.
+     *
+     * @param string $csv_content CSV text.
+     * @return string Path to the CSV file.
+     */
+    protected function _write_csv_file($csv_content)
+    {
         $upload_dir = wp_upload_dir();
         $path = trailingslashit($upload_dir['path']);
 
@@ -670,6 +764,24 @@ class NF_Actions_Email extends SotAction implements InterfacesSotAction
     public function ninja_forms_action_email_attachments($attachments, $form_data, $action_settings)
     {
         return apply_filters('nf_email_notification_attachments', $attachments, $action_settings['id']);
+    }
+
+    /**
+     * Render the email subject as the plain text a recipient reads
+     *
+     * Submitted values arrive here escaped, so that a `<` survives the merge
+     * tag instead of truncating the submission (#7279). A subject is plain
+     * text, so decode after the markup is removed: the recipient reads the
+     * characters that were typed rather than entity codes such as `&#039;`
+     * (#8434). The escaped value is decoded exactly once, so a typed `&amp;`
+     * still reads `&amp;` and a typed `&#10;` stays literal text.
+     *
+     * @param string $subject Subject after merge tag replacement
+     * @return string
+     */
+    private function formatSubject($subject)
+    {
+        return html_entity_decode(strip_tags((string) $subject), ENT_QUOTES, 'UTF-8');
     }
 
     private function format_plain_text_message($message)

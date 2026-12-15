@@ -2,9 +2,9 @@
 Contributors: wpninjasllc, kstover, jameslaws, kbjohnson90, klhall1987, krmoorhouse, jmcelhaney, wpnzach, ericwindhamsd, mrpritchett, stuartsequeira, nahuelmahe
 Tags: forms, form builder, contact form, lead form, calculator form
 
-Requires at least: 6.9
-Tested up to: 7.1
-Stable tag: 3.16.2
+Requires at least: 7.0
+Tested up to: 7.2
+Stable tag: 3.16.3
 Requires PHP: 7.4
 
 License: GPLv2 or later
@@ -227,56 +227,95 @@ This section describes how to install the plugin and get it working.
 7. A finished form on the front end, with a live total, a star rating, and a signature
 
 == Upgrade Notice ==
-= 3.16.2 (23 November 2026) =
+= 3.16.3 (14 December 2026) =
 
 *Bug Fixes:*
 
-- send events from the Google Analytics 4 action again, for both its GA4 and Tag Manager methods
-- save the correct result for a calculation that uses another calculation listed below it
-- use a Hidden field's saved value in calculations and payment totals, unless a Conditional Logic rule sets it
-- count submissions the same way in calculations as in emails, including the submission being made and leaving out trashed submissions
-- number uploaded files with the entry's own number when {submission:sequence} is used in the file name
-- fill Form merge tags such as {submission:sequence} in Hidden field default values
-- fill post data merge tags in action settings with the page the form was submitted from
-- apply a changed submission limit straight away, and always show the limit message when a submission is refused
-- keep a Single Checkbox Checked or Unchecked value of 0 instead of replacing it with the built-in label
-- show the Checked or Unchecked wording, not the calculation value, for Single Checkbox merge tags in actions
-- give each {other:random} merge tag its own value when it is used more than once in the same text
-- refuse submissions when the hidden anti-spam field is filled in, including by scripts that don't use jQuery
-- show a form notice instead of "This is a required field" when an Invisible reCAPTCHA v2 can't load
-- load reCAPTCHA v3 on pages where Elementor Pro or another plugin registers Google's reCAPTCHA script
-- show forms placed in Elementor popups and other areas added to the page after it loads
-- fill merge tags in field descriptions, including on Signature fields
-- keep help text working on a field that Conditional Logic shows again
-- show every year from the Start Year to the End Year in the Date field calendar
-- show the year in the date picker on sites whose styles change how dropdowns display
-- wrap the Date field label in a label element, like other fields
-- stop adding autocomplete="on" to fields with no matching autocomplete type
-- remove the empty space left by Hidden fields
-- place Single Checkbox descriptions under the checkbox when the label is on the right
-- line up Date/Time, list, Star Rating and Signature labels with other labels when Label Position is Left of Element
-- stack column helper classes, such as two-col-list and one-half, on screens 767px wide and narrower
-- show the form preview on classic themes that use a page builder such as Divi
-- prevent an "Automatic conversion of false to array" deprecation notice when a form is submitted
-- show list field answers without "<br />" text on the legacy Submissions page
-- delete a field's answers from submissions when the field, or a Repeatable Fieldset field, is deleted
-- show options added with the ninja_forms_render_options filter when editing a submission
-- put Repeatable Fieldset answers under the right columns in the Email action's CSV when a fieldset has more than 10 fields
-- prevent Download All Submissions running out of memory on forms with a Country field
-- keep text colours in HTML field content when a form is imported or saved
-- remove style and script blocks whole when a form is imported, instead of leaving their code as visible text, and show a notice
-- keep HTML in field labels when a form is imported as a Trusted source
-- show quotation marks in a field's Default Value correctly in the form builder
-- delete options from a duplicated list or Select Image field without reloading the form builder
-- show WordPress versions below 6.9 as Not Supported in System Status
+- enforce word and character limits on Paragraph fields that use the rich text editor
+- enforce word limits when text is pasted into a field
+- put typed characters in the first open slot of a phone, date or custom input mask, and refuse a half-filled mask when the form is submitted
+- show the right live total for calculations that use sqrt(), abs() or scientific notation such as 1.5e3
+- save the same calculation total the visitor sees when a bracket or function comes directly before another value
+- stop a calculation whose Decimal Places setting holds only a space from blocking submissions on PHP 8
+- apply weekday labels set through the ninja_forms_i18n_front_end filter to the Date field calendar
+- keep the Layout & Styles colours on a focused dropdown when Opinionated Styles are on, and show focus with a ring instead
+- place the error and success icons and the dropdown arrow on the left of fields on right-to-left sites with Opinionated Styles
+- stop a browser console error when a reCAPTCHA widget is redrawn
+- repair Google Analytics 4 event names built from merge tags so Google accepts them
+- show apostrophes and other characters exactly as typed in email subject lines
+- show the visitor's name without HTML codes when a field merge tag is used in an Email action's From Name
+- show HTML fields inside a Repeatable Fieldset as formatted content in email notifications
+- match each Repeatable Fieldset answer to its label after a form import
+- make the CSV attached to an Email action match the Submissions page export, including Repeatable Fieldsets
+- honour Conditional Logic, and prevent a fatal error, when an Email action is resent from the Submissions page
+- keep the Submissions page from going blank when a Repeatable Fieldset contains a File Upload field
+- stop "Undefined array key" PHP warnings from field list merge tags and from a Ninja Forms Widget with no form selected
+- keep submissions and admin form lists from slowing down as more forms are added to a site
+- keep a form's Date Created on the Forms dashboard unchanged when the form is edited or submitted
+- add a primary key to every Ninja Forms database table, repaired automatically on existing sites
+- remove temporary copies of never-saved forms left behind by previewing them
+- remove stored partial submission data that never expires
+- open the media library in the block editor on pages that contain a form
+- keep the Publish button and other builder controls clickable on very wide screens
+- stop the Publish spinner after a failed save so the form can be published again
+- make the form builder's field settings groups keyboard operable, and keep keyboard focus inside the open settings drawer
+- stop saving the form builder's internal list option data with published forms
+- delete rows from a duplicated action's field map before the form is published
+- import forms for users who aren't allowed to post unfiltered HTML
 
-*Enhancements:*
+*Security Enhancements:*
 
-- show grab and pointer cursors on the drag, merge tag and delete icons of calculation and option rows
-- leave field settings the browser doesn't use out of published forms, with a new ninja_forms_backend_only_field_settings filter to add one back
-
+- escape post and user meta merge tag values wherever they are shown in a form, and refuse script links in the Redirect action
+- strengthen the protection of PayPal payment records stored with a submission
+- always use the server-checked field value for Collect Payment totals
+- escape submitted values in Repeatable Fieldset merge tags in Email and Success Message actions
+- strengthen access checks for the Submissions Table block, responsibly reported by Aaron - WellKnown
 
 == Changelog ==
+= 3.16.3 (14 December 2026) =
+
+*Bug Fixes:*
+
+- enforce word and character limits on Paragraph fields that use the rich text editor
+- enforce word limits when text is pasted into a field
+- put typed characters in the first open slot of a phone, date or custom input mask, and refuse a half-filled mask when the form is submitted
+- show the right live total for calculations that use sqrt(), abs() or scientific notation such as 1.5e3
+- save the same calculation total the visitor sees when a bracket or function comes directly before another value
+- stop a calculation whose Decimal Places setting holds only a space from blocking submissions on PHP 8
+- apply weekday labels set through the ninja_forms_i18n_front_end filter to the Date field calendar
+- keep the Layout & Styles colours on a focused dropdown when Opinionated Styles are on, and show focus with a ring instead
+- place the error and success icons and the dropdown arrow on the left of fields on right-to-left sites with Opinionated Styles
+- stop a browser console error when a reCAPTCHA widget is redrawn
+- repair Google Analytics 4 event names built from merge tags so Google accepts them
+- show apostrophes and other characters exactly as typed in email subject lines
+- show the visitor's name without HTML codes when a field merge tag is used in an Email action's From Name
+- show HTML fields inside a Repeatable Fieldset as formatted content in email notifications
+- match each Repeatable Fieldset answer to its label after a form import
+- make the CSV attached to an Email action match the Submissions page export, including Repeatable Fieldsets
+- honour Conditional Logic, and prevent a fatal error, when an Email action is resent from the Submissions page
+- keep the Submissions page from going blank when a Repeatable Fieldset contains a File Upload field
+- stop "Undefined array key" PHP warnings from field list merge tags and from a Ninja Forms Widget with no form selected
+- keep submissions and admin form lists from slowing down as more forms are added to a site
+- keep a form's Date Created on the Forms dashboard unchanged when the form is edited or submitted
+- add a primary key to every Ninja Forms database table, repaired automatically on existing sites
+- remove temporary copies of never-saved forms left behind by previewing them
+- remove stored partial submission data that never expires
+- open the media library in the block editor on pages that contain a form
+- keep the Publish button and other builder controls clickable on very wide screens
+- stop the Publish spinner after a failed save so the form can be published again
+- make the form builder's field settings groups keyboard operable, and keep keyboard focus inside the open settings drawer
+- stop saving the form builder's internal list option data with published forms
+- delete rows from a duplicated action's field map before the form is published
+- import forms for users who aren't allowed to post unfiltered HTML
+
+*Security Enhancements:*
+
+- escape post and user meta merge tag values wherever they are shown in a form, and refuse script links in the Redirect action
+- strengthen the protection of PayPal payment records stored with a submission
+- always use the server-checked field value for Collect Payment totals
+- escape submitted values in Repeatable Fieldset merge tags in Email and Success Message actions
+- strengthen access checks for the Submissions Table block, responsibly reported by Aaron - WellKnown
+
 = 3.16.2 (23 November 2026) =
 
 *Bug Fixes:*

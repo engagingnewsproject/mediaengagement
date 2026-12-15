@@ -24,16 +24,23 @@ class NF_Widget extends WP_Widget {
      * @param array $instance Saved values from database.
      */
     public function widget( $args, $instance ) {
-        $form = Ninja_Forms()->form( $instance['form_id'] )->get();
+        $form_id = isset( $instance['form_id'] ) ? $instance['form_id'] : '';
+
+        // No form selected: render nothing, not even the widget wrapper.
+        if ( empty( $form_id ) ) {
+            return;
+        }
+
+        $form = Ninja_Forms()->form( $form_id )->get();
         $title = $form->get_setting( 'title' );
 
         $title = apply_filters( 'widget_title', $title );
-        $display_title = $instance['display_title'];
+        $display_title = isset( $instance['display_title'] ) ? $instance['display_title'] : 0;
 
         echo $args[ 'before_widget' ];
         if ( ! empty( $title ) AND $display_title == 1 )
             echo $args[ 'before_title' ] . esc_html( $title ) . $args[ 'after_title' ];
-        Ninja_Forms()->display( $instance['form_id'] );
+        Ninja_Forms()->display( $form_id );
         echo $args[ 'after_widget' ];
     }
 
@@ -51,7 +58,8 @@ class NF_Widget extends WP_Widget {
 
         $instance = array();
         $instance['form_id'] = $new_instance['form_id'];
-        $instance['display_title'] = $new_instance['display_title'];
+        // An unticked checkbox is not submitted at all.
+        $instance['display_title'] = isset( $new_instance['display_title'] ) ? $new_instance['display_title'] : 0;
 
         return $instance;
     }
@@ -88,7 +96,8 @@ class NF_Widget extends WP_Widget {
             <select id="<?php echo esc_attr( $this->get_field_id( 'form_id' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'form_id' ) ); ?>">
                 <option value="0">-- <?php esc_html_e('No form', 'ninja-forms');?></option>
                 <?php
-                $all_forms = Ninja_Forms()->form()->get_forms();
+                // Only form ids and titles are listed here (issue #7485).
+                $all_forms = Ninja_Forms()->form()->get_form_list();
 
                 foreach($all_forms as $form){
                     ?>

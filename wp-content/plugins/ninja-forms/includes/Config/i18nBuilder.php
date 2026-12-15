@@ -109,5 +109,7 @@ return apply_filters( 'ninja_forms_i18n_builder', array(
     'htmlDetectedError' => esc_html__('HTML classes only allow - _ and alphanumeric characters.', 'ninja-forms'),
     /* translators: %s: the forbidden character that was typed. */
     'titleLabelsErrorMessage'   => esc_html__('The character %s is forbidden. Title and labels must not contain / " < > ` characters.', 'ninja-forms'),
-    'quillCodeViewAutoSwitch'   => esc_html__( 'This content contains HTML that the visual editor cannot fully display. It has been opened in code view to preserve your formatting.', 'ninja-forms' )
+    'quillCodeViewAutoSwitch'   => esc_html__( 'This content contains HTML that the visual editor cannot fully display. It has been opened in code view to preserve your formatting.', 'ninja-forms' ),
+    'publishTimedOut'           => esc_html__( 'The server did not respond within 120 seconds.', 'ninja-forms' ),
+    'publishUnreadableResponse' => esc_html__( 'The server sent a response the form builder could not read.', 'ninja-forms' )
 ));

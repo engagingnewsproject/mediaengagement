@@ -139,6 +139,30 @@ class NF_Abstracts_ModelFactory
     }
 
     /**
+     * Get Form List
+     *
+     * Returns a Form Model object for every form on the site, carrying only
+     * the settings the admin form lists display: the title and the creation
+     * date. Used by the screens that show nothing but a list of form names.
+     *
+     * Unlike get_forms(), the cost of this call does not grow per form: it
+     * reads the listed settings for every form in a fixed number of queries
+     * instead of loading each form's whole settings set one form at a time.
+     * Asking one of these objects for any other setting still loads that
+     * form's settings from the database, exactly as before.
+     *
+     * @since 3.16.3
+     *
+     * @return array|bool Array of Form Model objects, or FALSE for non-forms.
+     */
+    public function get_form_list()
+    {
+        if( 'form' != $this->_object->get_type() ) return FALSE;
+
+        return NF_Database_Models_Form::get_form_list();
+    }
+
+    /**
      * Export Form
      *
      * A wrapper for the Form Model export method.
