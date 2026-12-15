@@ -5959,6 +5959,27 @@
                             "ui": 1
                         },
                         {
+                            "key": "field_6943a01ss4fullvh",
+                            "label": "Full viewport height",
+                            "name": "full_viewport_height",
+                            "aria-label": "",
+                            "type": "true_false",
+                            "instructions": "On desktop, stretch the content container to at least the full viewport height (min-height: 100vh).",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "message": "",
+                            "default_value": 1,
+                            "allow_in_bindings": 0,
+                            "ui_on_text": "On",
+                            "ui_off_text": "Off",
+                            "ui": 1
+                        },
+                        {
                             "key": "field_67236284829b7",
                             "label": "Background color",
                             "name": "background_color",

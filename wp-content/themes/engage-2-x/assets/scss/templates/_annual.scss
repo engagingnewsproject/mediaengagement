@@ -2116,7 +2116,13 @@ svg.deco-border-svg {
 		}
 		@include media($desktop) {
 			padding: 5em 2em;
-			min-height: 100vh;	
+		}
+
+		// ACF: Full viewport height (default on)
+		&--full-vh {
+			@include media($desktop) {
+				min-height: 100vh;
+			}
 		}
 
 		&-top {
