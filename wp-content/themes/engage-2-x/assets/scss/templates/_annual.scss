@@ -287,6 +287,25 @@ blockquote {
 }
 // END Utility classes
 
+// Section snap (ACF: Page settings → Section snap)
+// Gentle ("proximity") snap: the page only settles on a section's top edge when you stop
+// near it, so sections taller than the screen still scroll freely.
+html:has(.ann--snap) {
+	scroll-snap-type: y mandatory;
+}
+
+// The theme wrapper uses overflow-x: hidden, which turns it into its own (non-scrolling)
+// scroll container and stops sections from snapping to the page. `clip` still hides
+// sideways overflow but doesn't create a scroll container.
+.main-body-wrapper:has(.ann--snap) {
+	overflow: clip;
+}
+
+.ann--snap > section,
+.ann--snap > footer {
+	scroll-snap-align: start;
+}
+
 
 
 // START Components
@@ -3041,7 +3060,8 @@ svg.deco-border-svg {
 // Only used when header_style=split_bar; default headers unchanged.
 // Root font-size = CENTER size; INITIATIVES + deco scale in em.
 .ann__split-header {
-	--split-center: clamp(2rem, 5.5vw, 3.75rem);
+	// ~15% smaller than the original sizes (Kat: top bar font felt big)
+	--split-center: clamp(1.75rem, 4.7vw, 3.2rem);
 	--split-bar-pad: 45px;
 	--split-inline: 1.5rem;
 
@@ -3052,7 +3072,7 @@ svg.deco-border-svg {
 	font-size: var(--split-center);
 
 	@include media($tablet) {
-		--split-center: clamp(2.5rem, 4.2vw, 4.25rem);
+		--split-center: clamp(2.125rem, 3.6vw, 3.6rem);
 		--split-bar-pad: 75px;
 		--split-inline: clamp(1.5rem, 4vw, 3rem);
 	}
@@ -3284,6 +3304,41 @@ svg.deco-border-svg {
 	to {
 		stroke-dashoffset: 0;
 	}
+}
+
+// Full-width split headers: on laptop+ pull the text in to the section's content column,
+// so it sits near the content instead of at the far edge of the screen.
+// --split-col-w = that section's content column width; --split-col-pad = column's own inner padding.
+[class*="--split-header-full"],
+.ann__director-header--full {
+	--split-col-w: 60rem; // .ann__width-page (rem: em here would scale with the header font size)
+	--split-col-pad: 0px;
+
+	@include media($laptop) {
+		.ann__split-header_inner {
+			padding-left: max(var(--split-inline), calc((100% - var(--split-col-w)) / 2 + var(--split-col-pad)));
+		}
+	}
+}
+
+.ann__outcomes--split-header-full {
+	--split-col-w: 72rem;
+}
+
+.ann__research-initiatives--split-header-full {
+	--split-col-pad: 2rem;
+}
+
+// Image grid: content sits in .ann__width-full (max 90em, centered) with --split-inline side padding
+.ann__sct_grid--split-header-full {
+	--split-col-w: 90rem;
+	--split-col-pad: var(--split-inline);
+}
+
+// Parallax: content is a centered column capped at 735px on laptop+ (.ann__sct_parallax__container)
+.parallax-sct--split-header-full {
+	--split-col-w: 735px;
+	--split-col-pad: 0px;
 }
 
 // Split header width variants (ACF: full | page)
@@ -3540,6 +3595,20 @@ svg.deco-border-svg {
 				}
 			}
 		}
+	}
+}
+
+// Director letter split header
+.ann__director-header--full {
+	width: 100%;
+	z-index: 3;
+	margin-bottom: 1.5rem;
+}
+
+.ann__director--split-header-page {
+	> .ann__split-header {
+		width: 100%;
+		margin-bottom: 1.5rem;
 	}
 }
 
