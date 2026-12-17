@@ -28,13 +28,25 @@
 {% block content %}
 
 	{# MAIN CONTENT #}
-	<section class="grid--flex{% if post.slug == 'annual-report-2026' %} ann--2026{% endif %}">
+	<section class="grid--flex{% if post.slug == 'annual-report-2026' %} ann--2026{% endif %}{% if post.meta('section_snap') %} ann--snap{% endif %}">
 
 		{% for main in post.meta('main') %}
 			{% set id = null %}
 			{# DIRECTOR #}
 			{% if main.acf_fc_layout == 'director' %}
-				<section class="ann__sct ann__sct_split ann__width-page">
+				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
+				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
+				{% set is_split_full = is_split_header and split_header_width != 'page' %}
+				{% if main.header_group.show_title and is_split_full %}
+					{# Full-bleed split bar above the page-width letter #}
+					<div class="ann__director-header ann__director-header--full">
+						{% include "partial/section-header.twig" %}
+					</div>
+				{% endif %}
+				<section class="ann__sct ann__sct_split ann__width-page{% if is_split_header %} ann__director--split-header ann__director--split-header-{{ split_header_width }}{% endif %}">
+					{% if main.header_group.show_title and is_split_header and not is_split_full %}
+						{% include "partial/section-header.twig" %}
+					{% endif %}
 					<div class="ann__block flex_row">
 						<div class="ann__card"{% if main.background_color %} style="background-color:{{ main.background_color }};"{% endif %}>
 							{% if main.director_image %}
@@ -526,7 +538,8 @@
 						{% set network_year_bottom = network_year|slice(2, 2) %}
 						{# PDF cover: white top bar, then parallax body with title + stacked year #}
 						{% if main.landing_topbar_text %}
-							<div class="ann__landing_network_topbar">
+							{% set topbar_nudge = main.landing_topbar_nudge is null or main.landing_topbar_nudge == '' ? 0 : main.landing_topbar_nudge %}
+							<div class="ann__landing_network_topbar" style="--topbar-text-nudge: {{ topbar_nudge }}em;">
 								<p class="ann__landing_network_topbar_text"{% if main.landing_topbar_color %} style="color:{{ main.landing_topbar_color }};"{% endif %}>{{ main.landing_topbar_text }}</p>
 							</div>
 						{% endif %}
@@ -1087,8 +1100,8 @@
 				{% set is_split_header = main.header_group.header_style == 'split_bar' %}
 				{% set split_header_width = main.header_group.header_width ? main.header_group.header_width : 'full' %}
 				{% set is_split_full = is_split_header and split_header_width != 'page' %}
-				{% set outcome_image_width = main.outcome_image_width ? main.outcome_image_width : '33' %}
-				<section class="ann__outcomes ann__sct{% if not is_split_header %} wrapper--pad-xlg{% endif %} ann__sct_parallax ann__outcomes--img-{{ outcome_image_width }}{% if is_split_header %} ann__outcomes--split-header ann__outcomes--split-header-{{ split_header_width }}{% endif %}" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %}>
+				{% set outcome_image_width = main.outcome_image_width ? main.outcome_image_width : '40' %}
+				<section class="ann__outcomes ann__sct{% if not is_split_header %} wrapper--pad-xlg{% endif %} ann__sct_parallax ann__outcomes--img-{{ outcome_image_width }}{% if main.outcome_image_padding and main.outcome_image_padding != 'none' %} ann__outcomes--img-pad-{{ main.outcome_image_padding }}{% endif %}{% if is_split_header %} ann__outcomes--split-header ann__outcomes--split-header-{{ split_header_width }}{% endif %}" {% if main.background.background_color %}style="background-color: {{ main.background.background_color }}"{% endif %}>
 					{% if main.header_group.show_title and is_split_full %}
 						{# Full-bleed ss4 header — outside padded container #}
 						{% include "partial/section-header.twig" %}

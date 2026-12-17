@@ -220,6 +220,27 @@ If it is not [a hotfix](#hotfix-branches), the flow for a normal deployment is:
 
 1. #### YOU MUST NOTIFY KAT BEFORE YOU PUSH ANY UPDATES TO THE LIVE SITE
 
+### Recommended (script)
+
+Runs build → dev → merge → staging (with next patch tag) → prompts before prod:
+
+```
+./scripts/cme-deploy.sh full --tag
+```
+
+Other commands (`./scripts/cme-deploy.sh <command>`):
+
+- `build` — `yarn prod`
+- `dev` — push `master` to the dev site
+- `merge` — checkout `stable` and merge `master`
+- `staging` — push `stable` to origin + staging (`--tag` optional)
+- `prod` — push `stable` to production (asks for Kat confirm first)
+- `full` — runs build → dev → merge → staging, then prompts before prod
+
+Add `--tag` on `staging` or `full` to auto-bump the latest `x.y.z` tag (e.g. 2.7.9 → 2.7.10) and push it with `stable`.
+
+### Manual steps
+
 2. First run `yarn prod` to compile files for production.
 
 3. Push to the dev site (https://cmedev.wpengine.com/)
@@ -234,11 +255,13 @@ git push dev master
 git checkout stable && git merge master
 ```
 
-5. Tag and push to staging site (https://cmestaging.wpengine.com/)
+5. Push to staging site (https://cmestaging.wpengine.com/)
 
 ```
-git tag -a 2.2.8 -m "message here" && git push origin stable --tags && git push staging stable
+git push origin stable && git push staging stable
 ```
+
+Optional tag (or use the script with `--tag`): bump from the latest numeric tag, e.g. `git tag --sort=-v:refname | head -5`
 
 6. #### _!!REMINDER:_ YOU MUST NOTIFY KAT BEFORE YOU PUSH ANY UPDATES TO THE LIVE SITE
 

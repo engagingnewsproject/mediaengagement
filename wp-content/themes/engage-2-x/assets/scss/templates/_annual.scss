@@ -287,6 +287,25 @@ blockquote {
 }
 // END Utility classes
 
+// Section snap (ACF: Page settings → Section snap)
+// Gentle ("proximity") snap: the page only settles on a section's top edge when you stop
+// near it, so sections taller than the screen still scroll freely.
+html:has(.ann--snap) {
+	scroll-snap-type: y mandatory;
+}
+
+// The theme wrapper uses overflow-x: hidden, which turns it into its own (non-scrolling)
+// scroll container and stops sections from snapping to the page. `clip` still hides
+// sideways overflow but doesn't create a scroll container.
+.main-body-wrapper:has(.ann--snap) {
+	overflow: clip;
+}
+
+.ann--snap > section,
+.ann--snap > footer {
+	scroll-snap-align: start;
+}
+
 
 
 // START Components
@@ -1320,7 +1339,8 @@ svg.deco-border-svg {
 .ann__sct_footer {
 	position: relative;
 	overflow: hidden; // keep halo inside footer / page end
-	height: 100vh;
+	// min-height (not height) so tall content + halo grow the footer instead of being clipped
+	min-height: 100vh;
 	align-content: center;
 	justify-items: center;
 	row-gap: 0; // kill .ann__sct 2em gap — Stay in touch sits on the icons
@@ -1353,8 +1373,18 @@ svg.deco-border-svg {
 		// Halo may paint outside this box; footer overflow:hidden clips page bleed
 
 		&--has-halo {
-			padding: 4rem 1.5rem 5rem;
-			min-height: min(96vw, var(--halo-min-h));
+			padding: 4rem 1.5rem;
+			// Box is at least as tall as the halo so the starburst stays on the page,
+			// centered on the Stay in touch + icons block
+			min-height: min(96vw, var(--halo-size));
+
+			// No extra space under the icons, so the visible content (title → icons) is
+			// vertically centered on the halo. Each .social has 0.8rem top/bottom margin;
+			// cancel the last row's bottom one.
+			.ann__social.ann__social-grid {
+				padding-bottom: 0;
+				margin-bottom: -0.8rem;
+			}
 		}
 
 		// ACF Social halo size
@@ -2198,7 +2228,10 @@ svg.deco-border-svg {
 .ann__ri-bottom-deco {
 	display: block;
 	width: 100%;
-	max-width: 15rem;
+	// Sizes are whole multiples of the 1252-unit viewBox (0.2× / 0.4×), so the 5-unit
+	// strokes are exactly 1px / 2px thick and every line shares the same pixel phase
+	// (line y-positions in partial/ann-bottom-circuit.twig are multiples of 5 for this).
+	max-width: 250.4px;
 	height: auto;
 	margin-left: auto;
 	margin-right: auto;
@@ -2206,7 +2239,7 @@ svg.deco-border-svg {
 	pointer-events: none;
 
 	@include media($tablet) {
-		max-width: 25rem;
+		max-width: 500.8px;
 	}
 
 	// Group1 → 2 → 3 → 4 (bottomCircuit.svg sequences)
@@ -2398,17 +2431,103 @@ svg.deco-border-svg {
 		}
 	}
 
+	&.ann__outcomes--img-40 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 40%;
+		}
+	}
+
 	&.ann__outcomes--img-50 .ann__outcomes_item-left {
 		@include media($phablet) {
 			width: 50%;
 		}
 	}
 
+	&.ann__outcomes--img-60 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 60%;
+		}
+	}
+
+	// ACF Image padding (Off = none). Padding sits on the wrapper so the image shrinks inside it.
+	&.ann__outcomes--img-pad-sm .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 1rem;
+	}
+
+	&.ann__outcomes--img-pad-md .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 2rem;
+	}
+
+	&.ann__outcomes--img-pad-lg .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 3rem;
+	}
+
+	&.ann__outcomes--img-pad-xl .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 4.5rem;
+	}
+
 	.ann__outcomes_container {
 		display: grid;
 		row-gap: 2em;
+
+		// Wider than the default page column so entries take less vertical space
+		&.ann__width-page {
+			@include media($laptop) {
+				max-width: 72em;
+			}
+		}
 	}
 }
+// Circle photo + dot burst (Impact Highlights).
+// In the WYSIWYG editor: Edit image > Advanced Options > Image CSS class, add one of
+//   burst-blue | burst-orange | burst-white
+// optionally plus burst-sm or burst-lg for a smaller / larger frame.
+// Upload the photo as a transparent-corner circle (square image) and insert at Full Size.
+// The burst SVG is drawn behind the photo; padding keeps the photo inside the empty centre
+// of the burst (the SVG's hole is ~69% wide; the photo takes 60% of the frame).
+.ann__wysiwyg img {
+	&.burst-blue,
+	&.burst-orange,
+	&.burst-white {
+		--burst-size: min(22rem, 80vw);
+		--burst-photo: 0.6;
+		box-sizing: border-box;
+		display: block;
+		width: var(--burst-size);
+		height: var(--burst-size);
+		max-width: none;
+		padding: calc(var(--burst-size) * (1 - var(--burst-photo)) / 2);
+		object-fit: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: 100% 100%;
+	}
+
+	&.burst-sm {
+		--burst-size: min(15rem, 70vw);
+	}
+
+	&.burst-lg {
+		--burst-size: min(28rem, 90vw);
+	}
+
+	&.burst-blue {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-blue.svg");
+	}
+
+	&.burst-orange {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-orange.svg");
+	}
+
+	&.burst-white {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-white.svg");
+	}
+}
+
 .ann__wysiwyg {
 	padding: 4em 2em;
 	@include media($phablet) {
@@ -2923,6 +3042,75 @@ svg.deco-border-svg {
 		min-height: 100vh;
 	}
 
+	// Left headline slides in from the left on scroll (.is-drawn from Animation.js)
+	// (text only — the white panel behind it stays put)
+	&_headline > * {
+		opacity: 0;
+		transform: translateX(-2.5rem);
+		transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	&_headline.is-drawn > * {
+		opacity: 1;
+		transform: translateX(0);
+	}
+
+	// Right side (image + color + card).
+	// Mobile (stacked): fades in. Tablet+: the whole right side slides out from under the left side, left to right.
+	&_bleed,
+	&_panel {
+		opacity: 0;
+		transition: opacity 1.2s ease;
+	}
+
+	&_bleed.is-drawn,
+	&_panel.is-drawn {
+		opacity: 1;
+	}
+
+	// Section is clipped so the off-screen starting position doesn't add a horizontal scrollbar.
+	// Trigger is the section's .is-drawn (the moving panel itself can't be observed reliably).
+	@include media($tablet) {
+		overflow: clip;
+
+		// Right side starts tucked under the white headline half, then slides out to the right.
+		// Panel is half the section wide (-100% of itself); the bleed is full width (-50% of itself).
+		// Both move the same distance so image, color and card stay aligned.
+		& &_headline {
+			z-index: 2;
+		}
+
+		&_bleed,
+		&_panel {
+			opacity: 1;
+			// Starts after the left side's text has finished sliding in (0.8s)
+			transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+		}
+
+		&_bleed {
+			transform: translateX(-50%);
+		}
+
+		&_panel {
+			transform: translateX(-100%);
+		}
+
+		&.is-drawn &_bleed,
+		&.is-drawn &_panel {
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&_headline > *,
+		&_bleed,
+		&_panel {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+	}
+
 	// Full-bleed bg: left edge of viewport → right, full section height
 	&_bleed {
 		position: absolute;
@@ -3041,7 +3229,8 @@ svg.deco-border-svg {
 // Only used when header_style=split_bar; default headers unchanged.
 // Root font-size = CENTER size; INITIATIVES + deco scale in em.
 .ann__split-header {
-	--split-center: clamp(2rem, 5.5vw, 3.75rem);
+	// ~15% smaller than the original sizes (Kat: top bar font felt big)
+	--split-center: clamp(1.75rem, 4.7vw, 3.2rem);
 	--split-bar-pad: 45px;
 	--split-inline: 1.5rem;
 
@@ -3052,7 +3241,7 @@ svg.deco-border-svg {
 	font-size: var(--split-center);
 
 	@include media($tablet) {
-		--split-center: clamp(2.5rem, 4.2vw, 4.25rem);
+		--split-center: clamp(2.125rem, 3.6vw, 3.6rem);
 		--split-bar-pad: 75px;
 		--split-inline: clamp(1.5rem, 4vw, 3rem);
 	}
@@ -3284,6 +3473,41 @@ svg.deco-border-svg {
 	to {
 		stroke-dashoffset: 0;
 	}
+}
+
+// Full-width split headers: on laptop+ pull the text in to the section's content column,
+// so it sits near the content instead of at the far edge of the screen.
+// --split-col-w = that section's content column width; --split-col-pad = column's own inner padding.
+[class*="--split-header-full"],
+.ann__director-header--full {
+	--split-col-w: 60rem; // .ann__width-page (rem: em here would scale with the header font size)
+	--split-col-pad: 0px;
+
+	@include media($laptop) {
+		.ann__split-header_inner {
+			padding-left: max(var(--split-inline), calc((100% - var(--split-col-w)) / 2 + var(--split-col-pad)));
+		}
+	}
+}
+
+.ann__outcomes--split-header-full {
+	--split-col-w: 72rem;
+}
+
+.ann__research-initiatives--split-header-full {
+	--split-col-pad: 2rem;
+}
+
+// Image grid: content sits in .ann__width-full (max 90em, centered) with --split-inline side padding
+.ann__sct_grid--split-header-full {
+	--split-col-w: 90rem;
+	--split-col-pad: var(--split-inline);
+}
+
+// Parallax: content is a centered column capped at 735px on laptop+ (.ann__sct_parallax__container)
+.parallax-sct--split-header-full {
+	--split-col-w: 735px;
+	--split-col-pad: 0px;
 }
 
 // Split header width variants (ACF: full | page)
@@ -3543,6 +3767,20 @@ svg.deco-border-svg {
 	}
 }
 
+// Director letter split header
+.ann__director-header--full {
+	width: 100%;
+	z-index: 3;
+	margin-bottom: 1.5rem;
+}
+
+.ann__director--split-header-page {
+	> .ann__split-header {
+		width: 100%;
+		margin-bottom: 1.5rem;
+	}
+}
+
 // Parallax section split header
 .parallax-sct--split-header {
 	&.parallax-sct--split-header-full {
@@ -3614,13 +3852,41 @@ svg.deco-border-svg {
 		// Beat base + phablet shorthand padding; CME flush to bottom edge of white bar.
 		min-height: 0;
 		align-items: flex-end;
-		padding: 4.75rem 1.5rem 0;
+		// Short white band so the hero + Download Report fit in one screen
+		padding: 2.25rem 1.5rem 0;
+
+		@include media($tablet) {
+			padding-top: 2.5rem;
+		}
+	}
+
+	// Visible viewport (ignores mobile browser chrome) so the CTA is never cut off
+	.ann__landing_network {
+		height: 100vh;
+		height: 100svh;
+		min-height: 100vh;
+		min-height: 100svh;
+	}
+
+	// Stats (By the Numbers): larger. Anton is 400-only, so no faux-bold smear.
+	.ann__image-grid .ann__grid_item .ann__grid_title.number-null {
+		font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		line-height: 1.15;
+	}
+
+	.ann__image-grid .ann__grid_item .ann__grid_title.number-null + .ann__grid_text {
+		font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+		line-height: 1.35;
 	}
 
 	.ann__landing_network_topbar_text {
 		font-size: clamp(1rem, 6.2vw, 2.75rem); // Sketch CME 132 / 2550
 		letter-spacing: 0.03em;
 		line-height: 0.85; // Anton caps sit on the bar edge (less em-box gap under glyphs)
+		// ACF "Top bar text nudge" (em, set inline on the topbar) — pushes letters down onto the blue; bar clips the overflow
+		margin-bottom: calc(var(--topbar-text-nudge, 0em) * -1);
 		// transform/opacity set by network landing slide animation
 	}
 
