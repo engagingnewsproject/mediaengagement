@@ -2956,6 +2956,75 @@ svg.deco-border-svg {
 		min-height: 100vh;
 	}
 
+	// Left headline slides in from the left on scroll (.is-drawn from Animation.js)
+	// (text only — the white panel behind it stays put)
+	&_headline > * {
+		opacity: 0;
+		transform: translateX(-2.5rem);
+		transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	&_headline.is-drawn > * {
+		opacity: 1;
+		transform: translateX(0);
+	}
+
+	// Right side (image + color + card).
+	// Mobile (stacked): fades in. Tablet+: the whole right side slides out from under the left side, left to right.
+	&_bleed,
+	&_panel {
+		opacity: 0;
+		transition: opacity 1.2s ease;
+	}
+
+	&_bleed.is-drawn,
+	&_panel.is-drawn {
+		opacity: 1;
+	}
+
+	// Section is clipped so the off-screen starting position doesn't add a horizontal scrollbar.
+	// Trigger is the section's .is-drawn (the moving panel itself can't be observed reliably).
+	@include media($tablet) {
+		overflow: clip;
+
+		// Right side starts tucked under the white headline half, then slides out to the right.
+		// Panel is half the section wide (-100% of itself); the bleed is full width (-50% of itself).
+		// Both move the same distance so image, color and card stay aligned.
+		& &_headline {
+			z-index: 2;
+		}
+
+		&_bleed,
+		&_panel {
+			opacity: 1;
+			// Starts after the left side's text has finished sliding in (0.8s)
+			transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+		}
+
+		&_bleed {
+			transform: translateX(-50%);
+		}
+
+		&_panel {
+			transform: translateX(-100%);
+		}
+
+		&.is-drawn &_bleed,
+		&.is-drawn &_panel {
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&_headline > *,
+		&_bleed,
+		&_panel {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+	}
+
 	// Full-bleed bg: left edge of viewport → right, full section height
 	&_bleed {
 		position: absolute;
