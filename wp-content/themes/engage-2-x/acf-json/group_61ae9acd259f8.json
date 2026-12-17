@@ -7270,9 +7270,38 @@
                             "choices": {
                                 "25": "25%",
                                 "33": "33.333%",
-                                "50": "50%"
+                                "40": "40%",
+                                "50": "50%",
+                                "60": "60%"
                             },
-                            "default_value": 33,
+                            "default_value": 40,
+                            "return_format": "value",
+                            "allow_null": 0,
+                            "allow_in_bindings": 0,
+                            "layout": "horizontal"
+                        },
+                        {
+                            "key": "field_6943a01outimgp",
+                            "label": "Image padding",
+                            "name": "outcome_image_padding",
+                            "aria-label": "",
+                            "type": "button_group",
+                            "instructions": "Space around each outcome image. Off keeps the image edge to edge.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "choices": {
+                                "none": "Off",
+                                "sm": "Small",
+                                "md": "Medium",
+                                "lg": "Large",
+                                "xl": "Extra large"
+                            },
+                            "default_value": "none",
                             "return_format": "value",
                             "allow_null": 0,
                             "allow_in_bindings": 0,

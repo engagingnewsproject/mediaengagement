@@ -2431,17 +2431,103 @@ svg.deco-border-svg {
 		}
 	}
 
+	&.ann__outcomes--img-40 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 40%;
+		}
+	}
+
 	&.ann__outcomes--img-50 .ann__outcomes_item-left {
 		@include media($phablet) {
 			width: 50%;
 		}
 	}
 
+	&.ann__outcomes--img-60 .ann__outcomes_item-left {
+		@include media($phablet) {
+			width: 60%;
+		}
+	}
+
+	// ACF Image padding (Off = none). Padding sits on the wrapper so the image shrinks inside it.
+	&.ann__outcomes--img-pad-sm .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 1rem;
+	}
+
+	&.ann__outcomes--img-pad-md .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 2rem;
+	}
+
+	&.ann__outcomes--img-pad-lg .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 3rem;
+	}
+
+	&.ann__outcomes--img-pad-xl .ann__outcomes_item-left {
+		box-sizing: border-box;
+		padding: 4.5rem;
+	}
+
 	.ann__outcomes_container {
 		display: grid;
 		row-gap: 2em;
+
+		// Wider than the default page column so entries take less vertical space
+		&.ann__width-page {
+			@include media($laptop) {
+				max-width: 72em;
+			}
+		}
 	}
 }
+// Circle photo + dot burst (Impact Highlights).
+// In the WYSIWYG editor: Edit image > Advanced Options > Image CSS class, add one of
+//   burst-blue | burst-orange | burst-white
+// optionally plus burst-sm or burst-lg for a smaller / larger frame.
+// Upload the photo as a transparent-corner circle (square image) and insert at Full Size.
+// The burst SVG is drawn behind the photo; padding keeps the photo inside the empty centre
+// of the burst (the SVG's hole is ~69% wide; the photo takes 60% of the frame).
+.ann__wysiwyg img {
+	&.burst-blue,
+	&.burst-orange,
+	&.burst-white {
+		--burst-size: min(22rem, 80vw);
+		--burst-photo: 0.6;
+		box-sizing: border-box;
+		display: block;
+		width: var(--burst-size);
+		height: var(--burst-size);
+		max-width: none;
+		padding: calc(var(--burst-size) * (1 - var(--burst-photo)) / 2);
+		object-fit: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: 100% 100%;
+	}
+
+	&.burst-sm {
+		--burst-size: min(15rem, 70vw);
+	}
+
+	&.burst-lg {
+		--burst-size: min(28rem, 90vw);
+	}
+
+	&.burst-blue {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-blue.svg");
+	}
+
+	&.burst-orange {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-orange.svg");
+	}
+
+	&.burst-white {
+		background-image: url("/wp-content/themes/engage-2-x/assets/img/annual-report-2026/bursts/burst-white.svg");
+	}
+}
+
 .ann__wysiwyg {
 	padding: 4em 2em;
 	@include media($phablet) {
