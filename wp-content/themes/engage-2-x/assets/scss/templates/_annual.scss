@@ -2228,7 +2228,10 @@ svg.deco-border-svg {
 .ann__ri-bottom-deco {
 	display: block;
 	width: 100%;
-	max-width: 15rem;
+	// Sizes are whole multiples of the 1252-unit viewBox (0.2× / 0.4×), so the 5-unit
+	// strokes are exactly 1px / 2px thick and every line shares the same pixel phase
+	// (line y-positions in partial/ann-bottom-circuit.twig are multiples of 5 for this).
+	max-width: 250.4px;
 	height: auto;
 	margin-left: auto;
 	margin-right: auto;
@@ -2236,7 +2239,7 @@ svg.deco-border-svg {
 	pointer-events: none;
 
 	@include media($tablet) {
-		max-width: 25rem;
+		max-width: 500.8px;
 	}
 
 	// Group1 → 2 → 3 → 4 (bottomCircuit.svg sequences)
