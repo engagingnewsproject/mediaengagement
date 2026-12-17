@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", function() {
     threshold: 0.15
   });
 
-  document.querySelectorAll('.ann__split-header').forEach((el) => {
+  document.querySelectorAll('.ann__split-header, .ann__mission-split_headline, .ann__mission-split, .ann__mission-split_bleed, .ann__mission-split_panel').forEach((el) => {
     splitHeaderObserver.observe(el);
   });
 });
