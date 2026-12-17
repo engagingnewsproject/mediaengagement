@@ -4831,6 +4831,37 @@
                             "append": "px"
                         },
                         {
+                            "key": "field_693f0a1b2c009",
+                            "label": "Top bar text nudge",
+                            "name": "landing_topbar_nudge",
+                            "aria-label": "",
+                            "type": "number",
+                            "instructions": "Pushes the top bar text down toward the dark section, in em (0 = off, 0.04 = a hair). Increase if white shows below the letters. Network landing only.",
+                            "required": 0,
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6942c5e20de7b",
+                                        "operator": "==",
+                                        "value": "network"
+                                    }
+                                ]
+                            ],
+                            "wrapper": {
+                                "width": "33.333",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": 0,
+                            "min": 0,
+                            "max": 0.3,
+                            "allow_in_bindings": 0,
+                            "placeholder": 0,
+                            "step": 0.01,
+                            "prepend": "",
+                            "append": "em"
+                        },
+                        {
                             "key": "field_6942d66f08c23",
                             "label": "Landing title position vertically",
                             "name": "landing_title_position_vertically",

@@ -538,7 +538,8 @@
 						{% set network_year_bottom = network_year|slice(2, 2) %}
 						{# PDF cover: white top bar, then parallax body with title + stacked year #}
 						{% if main.landing_topbar_text %}
-							<div class="ann__landing_network_topbar">
+							{% set topbar_nudge = main.landing_topbar_nudge is null or main.landing_topbar_nudge == '' ? 0 : main.landing_topbar_nudge %}
+							<div class="ann__landing_network_topbar" style="--topbar-text-nudge: {{ topbar_nudge }}em;">
 								<p class="ann__landing_network_topbar_text"{% if main.landing_topbar_color %} style="color:{{ main.landing_topbar_color }};"{% endif %}>{{ main.landing_topbar_text }}</p>
 							</div>
 						{% endif %}

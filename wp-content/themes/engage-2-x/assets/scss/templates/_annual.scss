@@ -1339,7 +1339,8 @@ svg.deco-border-svg {
 .ann__sct_footer {
 	position: relative;
 	overflow: hidden; // keep halo inside footer / page end
-	height: 100vh;
+	// min-height (not height) so tall content + halo grow the footer instead of being clipped
+	min-height: 100vh;
 	align-content: center;
 	justify-items: center;
 	row-gap: 0; // kill .ann__sct 2em gap — Stay in touch sits on the icons
@@ -1372,8 +1373,18 @@ svg.deco-border-svg {
 		// Halo may paint outside this box; footer overflow:hidden clips page bleed
 
 		&--has-halo {
-			padding: 4rem 1.5rem 5rem;
-			min-height: min(96vw, var(--halo-min-h));
+			padding: 4rem 1.5rem;
+			// Box is at least as tall as the halo so the starburst stays on the page,
+			// centered on the Stay in touch + icons block
+			min-height: min(96vw, var(--halo-size));
+
+			// No extra space under the icons, so the visible content (title → icons) is
+			// vertically centered on the halo. Each .social has 0.8rem top/bottom margin;
+			// cancel the last row's bottom one.
+			.ann__social.ann__social-grid {
+				padding-bottom: 0;
+				margin-bottom: -0.8rem;
+			}
 		}
 
 		// ACF Social halo size
@@ -3683,13 +3694,41 @@ svg.deco-border-svg {
 		// Beat base + phablet shorthand padding; CME flush to bottom edge of white bar.
 		min-height: 0;
 		align-items: flex-end;
-		padding: 4.75rem 1.5rem 0;
+		// Short white band so the hero + Download Report fit in one screen
+		padding: 2.25rem 1.5rem 0;
+
+		@include media($tablet) {
+			padding-top: 2.5rem;
+		}
+	}
+
+	// Visible viewport (ignores mobile browser chrome) so the CTA is never cut off
+	.ann__landing_network {
+		height: 100vh;
+		height: 100svh;
+		min-height: 100vh;
+		min-height: 100svh;
+	}
+
+	// Stats (By the Numbers): larger. Anton is 400-only, so no faux-bold smear.
+	.ann__image-grid .ann__grid_item .ann__grid_title.number-null {
+		font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		line-height: 1.15;
+	}
+
+	.ann__image-grid .ann__grid_item .ann__grid_title.number-null + .ann__grid_text {
+		font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+		line-height: 1.35;
 	}
 
 	.ann__landing_network_topbar_text {
 		font-size: clamp(1rem, 6.2vw, 2.75rem); // Sketch CME 132 / 2550
 		letter-spacing: 0.03em;
 		line-height: 0.85; // Anton caps sit on the bar edge (less em-box gap under glyphs)
+		// ACF "Top bar text nudge" (em, set inline on the topbar) — pushes letters down onto the blue; bar clips the overflow
+		margin-bottom: calc(var(--topbar-text-nudge, 0em) * -1);
 		// transform/opacity set by network landing slide animation
 	}
 
