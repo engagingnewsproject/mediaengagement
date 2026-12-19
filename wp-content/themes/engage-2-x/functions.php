@@ -23,6 +23,7 @@ require_once __DIR__ . '/includes/core/timber.php';
 require_once __DIR__ . '/includes/core/theme.php';
 require_once __DIR__ . '/includes/core/classmaps.php';
 require_once __DIR__ . '/includes/core/environment.php';
+require_once __DIR__ . '/includes/core/browsersync-url.php';
 
 // Load hooks and filters
 require_once __DIR__ . '/includes/hooks/acf.php';
